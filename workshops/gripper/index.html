@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f9f1e2">
+  <meta name="description" content="周宜静的 2023 华中数控杯项目手记。从一只易拉罐，看一副气动夹爪的结构设计、3D 打印和机器人联调。">
+  <title>会开罐的机械夹爪 · 周宜静的毛毡夹具工坊</title>
+  <link rel="icon" href="assets/person-mark.webp">
+  <link rel="stylesheet" href="workshop.css">
+  <script src="workshop.js" defer></script>
+  <script defer src="../cabin-return.js"></script>
+</head>
+<body id="top">
+  <a class="skip" href="#main">跳到正文</a>
+  <main id="main">
+    <section class="cover"><div class="wrap hero">
+      <div class="covertext">
+        <p class="eyebrow"><span class="swatch" aria-hidden="true"></span>2023 华中数控杯 <span class="shortline"></span> 工业协作机器人</p>
+        <h1>会开罐的<em>机械夹爪</em></h1>
+        <p class="intro">夹稳罐身，勾起拉环，再把饮料倒进杯里。我为这套动作设计了一副气动夹爪，也写下了机械臂的运动程序。</p>
+        <div class="heroactions"><a class="sewn" href="#parts">拆看夹具</a><a class="textlink" href="#opening-film">看开罐实拍</a></div>
+        <div class="awards" aria-label="团队获奖"><span class="ribbon" aria-hidden="true"></span><span>粤港澳赛区冠军</span><i></i><span>全国一等奖</span></div>
+      </div>
+      <figure class="coverart">
+        <img class="heroimage" src="assets/workshop-cover.webp" alt="毛毡场景示意：机械臂用夹爪握着一只带拉环的饮料罐" width="1200" height="800" fetchpriority="high">
+        <figcaption><span class="thread"></span> 周宜静的夹具设计手记 <span class="thread"></span></figcaption>
+      </figure>
+    </div></section>
+    <div class="fabric-edge" aria-hidden="true"></div>
+
+    <section id="parts" class="section parts"><div class="wrap">
+      <div class="sectionhead"><div><p class="kicker"><span class="swatch" aria-hidden="true"></span>夹具拆解</p><h2>一副夹爪，怎样抓罐开盖？</h2></div>
+        <p>我在 SolidWorks 里从罐身和拉环的相对位置开始设计。点选部件，看看每一处结构负责哪个动作。</p></div>
+      <div class="bench">
+        <div class="tabbar" role="tablist" aria-label="夹具部件">
+          <button role="tab" id="tab-assembly" aria-selected="true" aria-controls="panel-assembly">整体装配</button>
+          <button role="tab" id="tab-jaws" aria-selected="false" aria-controls="panel-jaws" tabindex="-1">平行夹爪</button>
+          <button role="tab" id="tab-hook" aria-selected="false" aria-controls="panel-hook" tabindex="-1">拉环钩</button>
+          <button role="tab" id="tab-plate" aria-selected="false" aria-controls="panel-plate" tabindex="-1">夹具盘</button>
+        </div>
+        <article class="partpanel" role="tabpanel" id="panel-assembly" aria-labelledby="tab-assembly" tabindex="0">
+          <figure class="cad"><button class="zoom" data-zoom aria-label="放大夹具装配图"><img src="assets/assembly.webp" alt="答辩原图，夹具盘、气动手指、左右夹爪和拉环钩的装配关系"><span>放大图像</span></button></figure>
+          <div class="parttext"><span class="filetag">装配模型</span><h3>把抓取和开盖装在同一端</h3><p>夹具盘把整套机构接到机械臂腕部。气动手指带动两侧夹爪，拉环钩则装在爪上。编程时，我可以分别安排夹罐、勾环和倾倒的姿态。</p><dl><div><dt>驱动件</dt><dd>外购气动手指</dd></div><div><dt>自制件</dt><dd>夹具盘、左右夹爪、拉环钩</dd></div><div><dt>制作方式</dt><dd>SolidWorks 建模、3D 打印</dd></div></dl></div>
+        </article>
+        <article class="partpanel" role="tabpanel" id="panel-jaws" aria-labelledby="tab-jaws" tabindex="0" hidden>
+          <figure class="cad"><button class="zoom" data-zoom aria-label="放大平行夹爪图"><img src="assets/jaws.webp" alt="气动手指与两只相对布置的夹爪"><span>放大图像</span></button></figure>
+          <div class="parttext"><span class="filetag">夹持机构</span><h3>让两只爪从侧面合拢</h3><p>我把左右爪对称布置在气动手指上。手指开合时，两只爪平移靠近罐身。机械臂只需示教一个夹持姿态，就能从这个姿态接着搬运和倾倒。</p><dl><div><dt>输入</dt><dd>气动手指开合</dd></div><div><dt>动作</dt><dd>两侧夹爪相向平移</dd></div></dl></div>
+        </article>
+        <article class="partpanel" role="tabpanel" id="panel-hook" aria-labelledby="tab-hook" tabindex="0" hidden>
+          <figure class="cad"><button class="zoom" data-zoom aria-label="放大拉环钩连接图"><img src="assets/hook.webp" alt="拉环钩与夹爪的连接部位"><span>放大图像</span></button></figure>
+          <div class="parttext"><span class="filetag">开盖机构</span><h3>把勾环的位置定在爪上</h3><p>拉环钩与夹爪的相对位置决定了腕部需要挪动多远。我把钩单独做成一个嵌入件，既保留开盖所需的位置，也让这个小件可以按自己的受力方向打印。</p><a class="textlink" href="#print">查看两种打印方向</a></div>
+        </article>
+        <article class="partpanel" role="tabpanel" id="panel-plate" aria-labelledby="tab-plate" tabindex="0" hidden>
+          <figure class="cad"><button class="zoom" data-zoom aria-label="放大夹具盘图"><img src="assets/plate.webp" alt="带安装孔的夹具盘"><span>放大图像</span></button></figure>
+          <div class="parttext"><span class="filetag">腕部连接件</span><h3>先改安装朝向，再教机械臂走位</h3><p>我调整了夹具盘上气动手指的安装位置与朝向。这样在对准拉环和倾倒时，腕部需要改变的姿态更小，现场示教也更直接。</p><dl><div><dt>连接</dt><dd>机械臂腕部与气动手指</dd></div><div><dt>设计依据</dt><dd>开盖方向和倾倒轨迹</dd></div></dl></div>
+        </article>
+      </div>
+    </div></section>
+
+    <section id="print" class="section printing"><div class="wrap">
+      <div class="sectionhead"><div><p class="kicker"><span class="swatch rust" aria-hidden="true"></span>打印手记</p><h2>小小的拉钩，为什么要单独打印？</h2></div>
+        <p>最初拉钩跟爪体一起打印，开罐受力时容易沿层间绷断。我把拉钩从爪体拆出，换一个面切片，打印好再嵌回夹爪。</p></div>
+      <div class="printpair">
+        <figure class="sheet"><button class="zoom" data-zoom aria-label="放大原打印方案切片图"><img src="assets/print-before.webp" alt="原方案的拉环钩切片与堆叠方向" loading="lazy"><span>放大图像</span></button><figcaption><b>原方案 · 随爪体一起成形</b><span>爪体的打印朝向也限定了钩部的层叠方向。</span></figcaption></figure>
+        <figure class="sheet"><button class="zoom" data-zoom aria-label="放大调整后的拉环钩切片图"><img src="assets/print-after.webp" alt="独立拉钩调整打印面后的切片路径" loading="lazy"><span>放大图像</span></button><figcaption><b>改进后 · 将拉钩单独切片</b><span>调整铺丝方向，让打印路径顺着钩形延伸。</span></figcaption></figure>
+        <figure class="sheet print-film" id="opening-film">
+          <video controls playsinline preload="none" width="720" height="1280" poster="assets/pull-tab-poster.webp" aria-labelledby="film-title" aria-describedby="film-description">
+            <source src="assets/pull-tab-in-action.mp4" type="video/mp4">
+            <a href="assets/pull-tab-in-action.mp4">打开开罐实拍视频</a>
+          </video>
+          <figcaption><b id="film-title">实拍 · 勾起拉环</b><span id="film-description">白色夹座固定住罐身，上方的拉钩抬起拉环，打开罐口。</span></figcaption>
+        </figure>
+      </div>
+    </div></section>
+
+    <section id="field" class="section validation"><div class="wrap">
+      <div class="sectionhead"><div><p class="kicker"><span class="swatch" aria-hidden="true"></span>实机联调</p><h2>从手里的夹具，到机械臂上的动作</h2></div><p>夹具装到腕上后，我负责编写机械臂运动程序，并和负责数字孪生的队友一起对照虚拟模型与现场动作。</p></div>
+      <div class="fieldgrid">
+        <div class="fieldstack">
+          <figure class="fieldphoto"><button class="zoom" data-zoom aria-label="放大实体工作站照片"><img src="assets/field-workcell.webp" alt="白色协作机械臂腕部安装了弧形夹爪，蓝色气管连接气动手指" loading="lazy"><span>放大图像</span></button><figcaption>实物工作站 · 腕部的夹爪与气管</figcaption></figure>
+          <figure class="twinphoto"><button class="zoom" data-zoom aria-label="放大数字孪生工作站截图"><img src="assets/field-twin.webp" alt="数字孪生软件中的机械臂和饮品工作台布置" loading="lazy"><span>放大图像</span></button><figcaption>同一任务的数字孪生工作台</figcaption></figure>
+        </div>
+        <div class="fieldnotes"><h3>我在联调台上做什么</h3>
+          <div><h4>把夹具几何变成运动点位</h4><p>按夹爪和拉钩的实际朝向，示教接近、勾环与倾倒的点位，再把这些动作连成程序。</p></div>
+          <div><h4>和队友对照虚实动作</h4><p>我负责实体机械臂一侧的运动程序，配合数字孪生队友检查动作衔接，并在现场调整轨迹。</p></div>
+        </div>
+      </div>
+      <div class="colophon"><div><p class="kicker">团队成绩 · 2023</p><h3>粤港澳赛区冠军 <span>／</span> 全国一等奖</h3></div><p>全国三维数字化创新设计大赛<br>“华中数控杯”工业协作机器人及数字孪生技术创新应用专项赛</p></div>
+    </div></section>
+  </main>
+  <footer><div class="wrap"><span>周宜静 <i>／</i> 机械设计与机器人</span><a href="#top">回到页首</a></div></footer>
+  <dialog aria-label="项目图像大图" id="viewer"><div class="viewbar"><p id="viewtitle"></p><button type="button" id="close-view">关闭</button></div><img id="viewimg" alt=""></dialog>
+</body>
+</html>

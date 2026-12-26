@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f2e8">
+  <meta name="description" content="周宜静在行信医疗器械有限公司的机械臂运动控制实习，记录血管三维扫描原型的标定、规划与软件集成。">
+  <title>行信医疗实习手记 · 周宜静</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="site.js" defer></script>
+  <script src="../tower-return.js" defer></script>
+</head>
+<body id="top">
+  <a class="skip" href="#main" data-en="Skip to content">跳到正文</a>
+  <header class="masthead">
+    <div class="wrap nav-row">
+      <a class="signature" href="#top"><span class="mark" aria-hidden="true">宜</span><b>Yijing Zhou</b><span class="signature-label" data-en="Internship notebook">实习手记</span></a>
+      <nav aria-label="章节" data-en-label="Sections">
+        <a href="#work" data-en="My work">我的工作</a>
+        <a href="#workflow" data-en="Workflow">扫描流程</a>
+        <a href="#outcome" data-en="Outcome">项目成果</a>
+      </nav>
+      <div class="language" role="group" aria-label="页面语言" data-en-label="Language">
+        <button type="button" data-locale="zh" lang="zh-CN" aria-pressed="true">中文</button><button type="button" data-locale="en" lang="en" aria-pressed="false">EN</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="cover" aria-labelledby="title">
+      <div class="wrap hero">
+        <div class="hero-copy">
+          <p class="eyebrow patch" data-en="Xingxin Medical · Motion control internship">行信医疗 · 运动控制实习</p>
+          <h1 id="title"><span data-en="From depth data">从深度数据</span><em data-en="to a stable scan path">到稳定的扫描轨迹</em></h1>
+          <p class="project-name" data-en="Robotic arm system for 3D vascular scanning">血管三维扫描机械臂系统</p>
+          <p class="lead" data-en="At Xingxin Medical, I built the motion control workflow for a robotic arm prototype that scans arm vasculature. I connected sensor calibration, path planning and desktop operation so the system could acquire data for subsequent 3D reconstruction.">在行信医疗，我搭建了手臂血管扫描原型的运动控制流程，把传感器标定、运动规划和桌面端操作接起来，为后续三维重建采集数据。</p>
+          <p class="byline"><strong data-en="Yijing Zhou">周宜静</strong><span data-en="July 31–October 30, 2025">2025 年 7 月 31 日–10 月 30 日</span></p>
+          <div class="actions">
+            <a class="button primary" href="#workflow" data-en="Explore the scan workflow">查看扫描流程</a>
+            <a class="button quiet" href="#outcome" data-en="View project results">查看项目成果</a>
+          </div>
+        </div>
+        <figure class="cover-photo">
+          <div class="photo-mat"><img src="assets/arm.webp" alt="机械臂末端对准带有血管示意的手臂模型" data-en-alt="Robotic arm end effector positioned over a model arm with illustrated blood vessels" width="715" height="729" fetchpriority="high"></div>
+          <figcaption><strong data-en="Robotic vascular scanning">机械臂血管扫描</strong><span data-en="Internship presentation rendering">实习演示稿示意图</span></figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <div class="bench-bar"><div class="wrap bench-grid">
+      <div><small data-en="Depth sensing">深度采集</small><strong>Intel RealSense</strong></div>
+      <div><small data-en="Motion planning">运动规划</small><strong>MoveIt · RRT</strong></div>
+      <div><small data-en="Simulation">仿真验证</small><strong>Gazebo</strong></div>
+      <div><small data-en="Robot operation">机械臂操作</small><strong>SDK · GUI</strong></div>
+    </div></div>
+
+    <section class="chapter wrap" id="work" aria-labelledby="work-title">
+      <div class="section-intro">
+        <p class="eyebrow" data-en="My work">我的工作</p>
+        <h2 id="work-title" data-en="Building the scanning workflow">搭建完整的扫描流程</h2>
+        <p data-en="I worked as a robotic arm motion control engineering intern at Xingxin Medical. My work covered sensing, planning, and the desktop interface used to run the workflow.">我在行信医疗器械（深圳）有限公司担任机械臂运动控制工程实习生，工作涉及传感器集成、轨迹规划和桌面端操作。</p>
+      </div>
+      <div class="contributions">
+        <article><p class="ledger-tag" data-en="Sensor integration">传感器集成</p><h3 data-en="Align the coordinate frames">对齐传感器与机械臂坐标</h3><p data-en="Integrated an Intel RealSense depth camera, optical tracking, and force sensing. I performed hand–eye calibration so camera observations could be mapped into the robot's coordinate frame.">接入 Intel RealSense 深度相机、光学追踪和力传感器，并完成手眼标定，将相机观测转换到机械臂可使用的坐标系。</p></article>
+        <article><p class="ledger-tag" data-en="Trajectory optimization">轨迹优化</p><h3 data-en="Plan a smooth scan path">规划平滑的扫描轨迹</h3><p data-en="Used statistical outlier filtering to reduce point-cloud noise. I combined RRT planning with spline interpolation to smooth trajectories and considered collisions and singular poses during planning.">用统计离群点滤波减少点云噪声，结合 RRT 路径规划与样条插值平滑轨迹，在规划中考虑碰撞与奇异位形。</p></article>
+        <article><p class="ledger-tag" data-en="Software integration">软件集成</p><h3 data-en="Bring the workflow into one interface">将流程集成到桌面界面</h3><p data-en="Configured the MoveIt planning stack, validated motion in Gazebo, and brought calibration, robot control, and real-time collision checks into the desktop GUI.">配置 MoveIt 规划栈，在 Gazebo 中验证运动，并将标定、机械臂控制和实时碰撞检查集成到桌面 GUI。</p></article>
+      </div>
+    </section>
+
+    <section class="workflow chapter" id="workflow" aria-labelledby="workflow-title">
+      <div class="wrap">
+        <div class="section-intro">
+          <p class="eyebrow" data-en="Scan workflow">扫描流程</p>
+          <h2 id="workflow-title" data-en="How does a scan become robot motion?">一次扫描如何变成机械臂动作？</h2>
+          <p data-en="Select a stage to follow the data from sensor measurements to robot commands.">切换任一环节，查看传感数据如何一步步变成机械臂指令。</p>
+        </div>
+        <div class="workflow-board" data-switcher>
+          <div class="stages" role="group" aria-label="扫描流程环节" data-en-label="Scan workflow stages">
+            <button type="button" data-select="calibration" aria-controls="calibration" aria-pressed="true"><span data-en="Calibration">标定</span><strong data-en="Align coordinates">坐标对齐</strong></button>
+            <button type="button" data-select="filtering" aria-controls="filtering" aria-pressed="false"><span data-en="Perception">感知</span><strong data-en="Filter point clouds">点云清理</strong></button>
+            <button type="button" data-select="planning" aria-controls="planning" aria-pressed="false"><span data-en="Planning">规划</span><strong data-en="Plan the path">轨迹生成</strong></button>
+            <button type="button" data-select="execution" aria-controls="execution" aria-pressed="false"><span data-en="Execution">执行</span><strong data-en="Run the scan">工作站执行</strong></button>
+          </div>
+          <div class="workflow-panels">
+            <article id="calibration" data-panel>
+              <div><h3 data-en="Put measurements in a shared frame">让测量结果进入同一个坐标系</h3><p data-en="Depth images describe the surface geometry, optical tracking provides spatial references, and force sensors provide force feedback. Hand–eye calibration gives the transform between the camera and robot frames.">深度相机提供表面几何，光学追踪提供空间定位，力传感器提供受力反馈。手眼标定建立相机和机械臂之间的坐标转换关系。</p></div>
+              <dl class="stage-note"><dt data-en="Inputs">输入</dt><dd data-en="Depth, position and force measurements">深度、位置与力信号</dd><dt data-en="Output">输出</dt><dd data-en="Camera-to-robot coordinate transform">相机到机械臂的坐标变换</dd></dl>
+            </article>
+            <article id="filtering" data-panel>
+              <div><h3 data-en="Reduce noise before planning">先清理点云，再进行规划</h3><p data-en="Statistical outlier filtering removes points whose neighbor distances are atypical. The cleaner geometry helps subsequent scan path planning.">统计离群点滤波通过检查近邻距离剔除离群点，减少深度数据中的噪声，为后续路径规划提供更干净的几何输入。</p></div>
+              <dl class="stage-note"><dt data-en="Input">输入</dt><dd data-en="Raw depth point cloud">原始深度点云</dd><dt data-en="Output">输出</dt><dd data-en="Filtered point cloud">滤波后的点云</dd></dl>
+            </article>
+            <article id="planning" data-panel>
+              <div><h3 data-en="Turn target poses into a continuous trajectory">把目标位姿连成连续轨迹</h3><p data-en="RRT searches for a path in the MoveIt planning environment. Spline interpolation smooths the resulting path, while Gazebo provides a place to validate the planned motion before running the arm.">在 MoveIt 规划环境中用 RRT 搜索路径，再通过样条插值平滑轨迹。实际机械臂执行前，可以先在 Gazebo 里验证运动。</p></div>
+              <dl class="stage-note"><dt data-en="Planning tools">规划工具</dt><dd>MoveIt · RRT</dd><dt data-en="Validation">验证方式</dt><dd data-en="Gazebo simulation">Gazebo 仿真</dd></dl>
+            </article>
+            <article id="execution" data-panel>
+              <div><h3 data-en="Run the scan from the desktop GUI">从桌面界面运行扫描</h3><p data-en="The desktop application exposes calibration, offline planning, and online control through the robot SDK. It also integrates real-time collision detection during operation.">桌面应用统一了标定、离线规划和通过 SDK 进行的在线控制，同时集成运行中的实时碰撞检测。</p></div>
+              <dl class="stage-note"><dt data-en="Operator controls">操作入口</dt><dd data-en="Desktop GUI">桌面 GUI</dd><dt data-en="Output">输出</dt><dd data-en="Scan data for downstream reconstruction">供后续重建使用的扫描数据</dd></dl>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="chapter wrap" id="outcome" aria-labelledby="outcome-title">
+      <div class="section-intro">
+        <p class="eyebrow" data-en="Project outcome">项目成果</p>
+        <h2 id="outcome-title" data-en="A working scan, from planning to acquisition">打通从运动规划到数据采集的流程</h2>
+        <p data-en="The prototype performed stable scanning of the arm region and produced input for subsequent 3D reconstruction. The internship presentation shows how the scan was visualized during development.">原型实现了稳定的手臂区域扫描，并为后续三维重建准备了数据。实习演示稿记录了开发过程中的扫描可视化。</p>
+      </div>
+      <div class="records" data-switcher>
+        <div class="record-controls" role="group" aria-label="项目图档" data-en-label="Project records">
+          <button type="button" data-select="path-record" aria-controls="path-record" aria-pressed="true" data-en="Scan path">扫描路径</button>
+          <button type="button" data-select="gui-record" aria-controls="gui-record" aria-pressed="false" data-en="Operator interface">操作界面</button>
+        </div>
+        <article class="outcome-board" id="path-record" data-panel>
+          <figure class="evidence">
+            <a href="assets/point-cloud.webp" target="_blank" rel="noopener"><img src="assets/point-cloud.webp" width="675" height="445" alt="手臂模型上有两个红色标记点，中间以绿色线段连接" data-en-alt="An arm model with two red markers connected by a green line"></a>
+            <figcaption data-en="Path annotation on the arm model · Internship presentation">手臂模型与路径标注 · 实习演示稿</figcaption>
+          </figure>
+          <div class="outcome-note">
+            <h3 data-en="A scan path on the arm model">在手臂模型上标记扫描路径</h3>
+            <p data-en="The presentation shows a green path segment between two marked points. This view records the planned motion in relation to the model geometry.">图中的绿色线段连接了模型上的两个标记点，用来查看规划路径与模型表面的位置关系。</p>
+          </div>
+        </article>
+        <article class="outcome-board gui-record" id="gui-record" data-panel>
+          <figure class="evidence">
+            <a href="assets/gui.webp" target="_blank" rel="noopener"><img src="assets/gui.webp" width="450" height="841" alt="扫描系统操作界面，列出图像采集、执行扫描、数据记录、相机标定等功能" data-en-alt="Scanning interface with controls for image capture, running scans, logging data and camera calibration" loading="lazy"></a>
+            <figcaption data-en="Control panel detail · Internship presentation">操作入口局部 · 实习演示稿</figcaption>
+          </figure>
+          <div class="outcome-note">
+            <h3 data-en="Capture, calibrate, and scan from one interface">在同一套界面里完成标定与扫描</h3>
+            <p data-en="The interface groups image capture, point management, camera calibration, robot movement, scan execution, and data logging. Operators can access them through one workflow.">界面汇集图像采集、打点管理、相机标定、机械臂移动、执行扫描和数据记录，让操作人员能在同一个界面完成这些步骤。</p>
+          </div>
+        </article>
+      </div>
+      <p class="source-note" data-en="The internship dates come from the internship agreement. Project information and images come from the CV and internship presentation.">实习日期依据实习协议，项目文字及配图来自简历与实习演示稿。</p>
+    </section>
+  </main>
+
+  <footer><div class="wrap footer-row"><p><strong>Yijing Zhou</strong><span data-en="Xingxin Medical internship">行信医疗实习手记</span></p><a href="#top" data-en="Back to top">回到页首</a></div></footer>
+</body>
+</html>

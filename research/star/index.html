@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f7f5eb">
+  <meta name="description" content="从一张息肉图像读懂 STAR。Yijing Zhou 讲述半监督医学图像分割的算法实现、图块对比学习和实验验证。">
+  <title>STAR 研究手记 · Yijing Zhou</title>
+  <link rel="icon" type="image/webp" href="assets/person-mark.webp">
+  <link rel="stylesheet" href="notebook.css">
+  <link rel="stylesheet" href="viewer.css"><link rel="stylesheet" href="method.css"><link rel="stylesheet" href="results.css">
+  <script defer src="viewer.js"></script><script defer src="method.js"></script><script defer src="results.js"></script><script defer src="notebook.js"></script>
+  <script defer src="../reader.js"></script>
+</head>
+<body>
+<a class="skip" href="#main" data-en="Skip to content">跳到正文</a>
+<header class="masthead">
+  <div class="wrap mast">
+    <a class="signature" href="#bench"><img src="assets/person-mark.webp" width="38" height="38" alt=""><b>Yijing Zhou</b><i aria-hidden="true"></i><span data-en="Research notebook">研究手记</span></a>
+    <nav aria-label="章节" data-en-label="Sections"><a href="#bench" data-en="Images">影像对照</a><a href="#method" data-en="Method">方法设计</a><a href="#results" data-en="Results">实验结果</a><a href="#contribution" data-en="My role">我的工作</a></nav>
+    <div class="language" role="group" aria-label="页面语言" data-en-label="Page language"><button type="button" lang="zh-CN" data-lang="zh" aria-pressed="true">中文</button><button type="button" lang="en" data-lang="en" aria-pressed="false">EN</button></div>
+  </div>
+</header>
+<main id="main">
+  <section class="cover" id="bench" aria-labelledby="title">
+    <div class="wrap cover-grid">
+      <div class="hero-copy">
+        <p class="field"><i class="cross-section" aria-hidden="true"></i><span data-en="Medical image segmentation">医学图像分割</span></p>
+        <h1 id="title"><span class="star-name" lang="en">STAR</span><span class="hero-title"><span data-en="Can a model learn ">只标注 32 张图，</span><span data-en="polyp boundaries from 32 labeled images?">能画准息肉边界吗？</span></span></h1>
+        <p class="hero-intro" data-en="In one Kvasir-SEG experiment, only 4% of the training images had masks. I worked on how a teacher and student could use the remaining images to tell polyp tissue from its surroundings.">在一组 Kvasir-SEG 实验中，只有 4% 的训练图像带有人工掩膜。我参与研究怎样让教师和学生网络利用其余图像，学会区分息肉与周围组织。</p>
+        <p class="byline"><strong>Yijing Zhou</strong><span data-en="Third author">第三作者</span></p>
+        <p class="venue" lang="en">Expert Systems with Applications <i>·</i> 2025</p>
+        <div class="hero-actions"><a class="primary" href="#contribution" data-en="My contribution">看我负责的工作</a><a class="paper-link" href="https://doi.org/10.1016/j.eswa.2025.128650" target="_blank" rel="noopener"><i aria-hidden="true"></i><span data-en="Read the paper">阅读论文</span></a></div>
+      </div>
+      <div class="hero-view" id="case-viewer"></div>
+    </div>
+  </section>
+  <section class="chapter method-chapter" id="method" aria-labelledby="method-heading">
+    <div class="wrap">
+      <div class="section-kicker"><i></i><span data-en="Learning from unlabeled images">从未标注图像中学习</span></div>
+      <h2 id="method-heading" data-en="Where does the training signal come from?">没有人工轮廓的图，怎样参与训练？</h2>
+      <div class="label-setup">
+        <figure class="mask-budget">
+          <div class="dot-grid" id="dot-grid" aria-hidden="true"></div>
+          <figcaption><b>4%</b><span data-en="of training images labeled">训练图像有标注</span></figcaption>
+        </figure>
+        <p data-en="In the 4% Kvasir-SEG setting, human masks tell the student which pixels belong to the polyp in 32 images. For the unlabeled images, the teacher supplies a reference prediction. I helped build this training pipeline and worked on how it compares small regions within each image.">在 Kvasir-SEG 的 4% 标注设置里，32 张图有人工描出的轮廓，学生网络可以逐像素核对预测。在其余训练图像上，教师网络提供参考预测。我搭建了这套训练流程，并研究怎样比较图像中的局部区域。</p>
+      </div>
+      <div id="method-body"></div>
+    </div>
+  </section>
+  <section class="chapter results-chapter" id="results" aria-labelledby="results-heading">
+    <div class="wrap">
+      <div class="section-kicker"><i></i><span data-en="Experimental evidence">实验验证</span></div>
+      <h2 id="results-heading" data-en="How closely do the masks match?">模型画出的区域，和人工标注有多接近？</h2>
+      <p class="chapter-lead" data-en="We tested polyps in endoscopy, heart structures in MRI, and skin lesions in dermoscopy. Each dataset has its own labeling budget. Dice measures how much a prediction overlaps the reference mask.">我们分别评测了内镜息肉、心脏 MRI 结构和皮肤镜病灶。三个数据集的标注比例各不相同。Dice 系数衡量预测区域与人工标注的重合程度。</p>
+      <div id="results-body"></div>
+    </div>
+  </section>
+  <section class="chapter" id="contribution" aria-labelledby="role-heading">
+    <div class="wrap">
+      <div class="section-kicker"><i></i><span data-en="My contribution">我的工作</span></div>
+      <h2 id="role-heading" data-en="What I contributed to STAR">我在 STAR 中承担的工作</h2>
+      <div id="role-body"></div>
+    </div>
+  </section>
+  <section class="publication" id="publication" aria-labelledby="pub-title">
+    <div class="wrap pub-grid">
+      <div class="pub-meta"><span data-en="Publication">论文出处</span><cite>Expert Systems with Applications</cite><p data-en="2025 · Volume 293 · Article 128650">2025 年 · 第 293 卷 · 文章号 128650</p></div>
+      <div><h2 id="pub-title" lang="en">STAR: Empowering semi-supervised medical image segmentation with SAM-based teacher-student architecture and contrastive consistency regularization</h2>
+      <p class="authors" lang="en">Qiwei Liang, Rulin Zhou, <strong>Yijing Zhou</strong>, Guankun Wang, Peng Peng, Xiaopin Zhong</p>
+      <div class="pub-links"><a href="https://doi.org/10.1016/j.eswa.2025.128650" target="_blank" rel="noopener">DOI 10.1016/j.eswa.2025.128650</a><a href="https://research.cuhk.edu.hk/en/publications/star-empowering-semi-supervised-medical-image-segmentation-with-s/" target="_blank" rel="noopener" data-en="University publication record">香港中文大学研究记录</a></div>
+      </div>
+    </div>
+  </section>
+</main>
+<footer><div class="wrap"><span>Yijing Zhou <i>·</i> <span data-en="Research notebook">研究手记</span></span><a href="#bench" data-en="Back to the images">回到影像对照</a></div></footer>
+</body>
+</html>

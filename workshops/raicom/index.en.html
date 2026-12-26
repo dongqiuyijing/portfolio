@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#faf1e1">
+  <meta name="description" content="Follow our RAICOM robot from the corner near Zone C to the 3×3 grid. Compare the route with match footage as it picks up blocks and delivers them to their zones.">
+  <title>Treasure Hunt in Felt · Yijing Zhou’s RAICOM field notes</title>
+  <link rel="icon" href="assets/person-mark.webp" type="image/webp">
+  <link rel="stylesheet" href="site.css"><link rel="stylesheet" href="route.css">
+  <script src="app.js" defer></script><script src="route.js" defer></script>
+  <script defer src="../cabin-return.js"></script>
+  <link rel="stylesheet" href="english.css">
+</head>
+<body id="top">
+<a class="skip-main" href="#main">Skip to content</a>
+<main id="main">
+  <section class="cover" aria-labelledby="cover-title"><div class="shell cover-grid">
+    <div class="cover-copy">
+      <p class="kicker">RAICOM Robotics Developer Competition · Autonomous tasks</p>
+      <h1 id="cover-title"><span>Treasure Hunt</span> <em>in Felt</em></h1>
+      <p class="intro">Start at the corner near Zone C and head diagonally toward the 3×3 grid. Follow the felt robot, then watch the match footage to see where the real robot stops and how it picks up a block.</p>
+      <div class="actions"><a class="sewn" href="#route">Try the route</a><a class="quiet" href="#match-film">Watch the match</a></div>
+      <p class="role">Yijing Zhou <span>/</span> Team lead · Computer vision and autonomous navigation</p>
+    </div>
+    <figure class="diorama">
+      <div class="scene">
+        <img src="assets/felt-arena.webp" width="1448" height="1086" alt="A felt robot reaches in from the back right and touches the top of the banana block with the tip of its arm." fetchpriority="high">
+        <button class="pin pin-arm" type="button" data-part="arm" aria-label="How the mobile robot picks up a block" aria-pressed="false" aria-controls="part-note">+</button>
+        <button class="pin pin-cubes" type="button" data-part="cubes" aria-label="About the banana block" aria-pressed="false" aria-controls="part-note">+</button>
+      </div>
+      <figcaption id="part-note" aria-live="polite">Tap a stitched button to explore the felt robot and the blocks.</figcaption>
+    </figure>
+  </div></section>
+  <section class="route-section" id="route" aria-labelledby="route-title"><div class="shell">
+    <header class="section-head"><p class="kicker">Observation and pickup</p><h2 id="route-title">A diagonal approach from Zone C</h2>
+    <p>I originally marked four possible observation points, one on each side of the square pickup area. In the match, the robot approached the remaining blocks diagonally from the corner near C. It stopped at the edge of the grid and reached in.</p></header>
+    <div id="route-workshop"></div>
+    <noscript><p>With A at the top left and C at the bottom right, the robot travels diagonally from the corner near C and stops at the near edge of the grid to pick up a block.</p></noscript>
+    <section class="match-film" id="match-film" aria-labelledby="film-heading">
+      <header><p class="film-kicker">Match replay</p><h3 id="film-heading">Watch the gap between the robot and the grid</h3><p>Use the C marking and the grid on the floor as landmarks. The robot leaves the drop-off point in C, approaches the grid at an angle, lifts a block and turns away.</p></header>
+      <div class="film-grid">
+        <figure><video id="approach-film" controls playsinline preload="none" width="960" height="540" poster="assets/approach.webp" aria-label="Silent match footage at normal speed. The robot approaches the grid from C and delivers a block to D."><source src="assets/approach.mp4" type="video/mp4"><a href="assets/approach.mp4">Watch the pickup</a></video>
+          <figcaption>02:40–03:27 in the original video · Continuous footage at normal speed, no audio</figcaption></figure>
+        <div class="film-cues"><h4>Jump to a move</h4>
+          <button type="button" data-seek="0"><b>00:00</b><span>Find the green C marking.</span></button>
+          <button type="button" data-seek="12"><b>00:12</b><span>Approach the grid from C.</span></button>
+          <button type="button" data-seek="26"><b>00:26</b><span>Lift the block and turn away.</span></button>
+          <button type="button" data-seek="41"><b>00:41</b><span>Stack it on another block in D.</span></button>
+        </div>
+      </div>
+      <details class="banana-film"><summary>Watch the banana block travel to Zone A</summary>
+        <figure><video controls playsinline preload="none" width="960" height="540" poster="assets/banana-cycle.webp" aria-label="The robot lifts the banana block from the top of the grid and sets it down in A."><source src="assets/banana-cycle.mp4" type="video/mp4"><a href="assets/banana-cycle.mp4">Watch the banana pickup</a></video>
+        <figcaption>00:25–00:49 in the original video · The robot lifts the banana block from above and sets it down in A.</figcaption></figure>
+      </details>
+    </section>
+  </div></section>
+  <section class="journal" id="journal" aria-labelledby="journal-title"><div class="shell">
+    <header class="section-head"><p class="kicker">Two seasons</p><h2 id="journal-title">A banana joined the lineup in year two</h2>
+    <p>The robot reads a sorting board, then delivers blocks marked with bears, clocks and cups to their assigned zones. The two seasons had different tasks, so the times reflect different runs.</p></header>
+    <div class="year-grid">
+      <article class="year-card"><p class="year">2024</p><h3>From over eight minutes to under six</h3><p class="time"><strong>5′37″</strong> <small>Season best</small></p><p>Guangdong champions · National third prize. Our lightweight YOLOv8 model made quick predictions on board, but a vision error at the national finals cost us one pickup.</p></article>
+      <article class="year-card"><p class="year">2025</p><h3>One extra pickup for Zone A</h3><p class="time"><strong>6′04″</strong> <small>National finals</small></p><p>Second prize in Guangdong and at the national finals. The new banana block sat on top of the nine others. Its orientation was random, but it always went to A. I focused training on venue lighting and distracting objects.</p></article>
+    </div>
+    <div class="notes-grid">
+      <article><h3>Taking pictures on the move</h3><p>I set the observation run to start near C. The robot captured images as it approached the grid diagonally. We repeated preset paths on predictable sections and kept autonomous navigation for complex ones. I mapped the arena with Gmapping and switched the global planner from Dijkstra to A*.</p></article>
+      <article><h3>How I changed the training images</h3><p>In year two I ran YOLOv12 on a GPU. I photographed the blocks alongside unrelated objects, labeled only the target blocks and augmented the images with lighting variations. In the full runs we completed between the provincial and national finals, I didn’t encounter any more recognition errors.</p></article>
+    </div>
+  </div></section>
+  <section class="field" id="field" aria-labelledby="field-title"><div class="shell">
+    <header class="section-head"><p class="kicker">Robot tests</p><h2 id="field-title">Inside the robot’s ROS workspace</h2><p>The camera view at the lower left shows the detected objects. The map on the right shows where the robot estimates it is in the arena.</p></header>
+    <div class="field-grid">
+      <figure class="fieldshot"><a href="assets/raicom-workbench.webp" target="_blank" rel="noopener" aria-label="Open the full ROS test screenshot"><img src="assets/raicom-workbench.webp" width="1548" height="980" loading="lazy" alt="ROS test session with clock and bear detection boxes, a navigation terminal and an RViz occupancy grid."></a><figcaption>ROS / RViz · Select the image for a closer look</figcaption></figure>
+      <div><h3>Where would I look for a missed pickup?</h3><p>The robot arrives, the camera gets a clear view and the model returns a result at different times. Two questions from our tests stayed with me.</p>
+        <details><summary>Did the vision result reach the arm in time?</summary><p>During testing, I found that frames piled up in the queue when the camera captured images faster than the model could process them. By the time the arm was ready to grasp a block, it sometimes still lacked a usable detection. I switched to a lightweight model, lowered the input resolution and added GPU acceleration in the second year. These changes cut processing time per frame and reduced the backlog. I then repeated the full sequence on the robot, checking its speed and grasp timing to make sure each detection arrived in time for the next move.</p></details>
+        <details><summary>Was the robot aligned as it left the corner?</summary><p>If the robot drifted, I first checked its position and heading against the floor markings. Then I measured sideways drift on a straight run to see whether the error began at the starting point or during travel.</p></details>
+        <a class="quiet real-photo" href="assets/raicom-robot.webp" target="_blank" rel="noopener">See the pickup area</a>
+      </div>
+    </div>
+  </div></section>
+</main>
+<footer class="end"><div class="shell"><span>Yijing Zhou · RAICOM field notes</span><a href="#top">Back to top</a></div></footer>
+<dialog id="evidence-viewer" aria-labelledby="evidence-name"><div class="evidence-tools"><strong id="evidence-name"></strong><button type="button" data-zoom aria-pressed="false">Actual size</button><button type="button" data-close>Close</button></div><div class="evidence-scroll"><img alt=""></div></dialog>
+</body></html>

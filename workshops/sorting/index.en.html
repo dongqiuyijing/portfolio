@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#faf1e1">
+  <meta name="description" content="Drop a can into the Felt Sorting Workshop and explore the electronics and communication links behind SmartBin, a smart waste sorter.">
+  <title>Felt Sorting Workshop · SmartBin</title>
+  <link rel="icon" href="assets/item-2.webp" type="image/webp">
+  <link rel="stylesheet" href="style.css"><link rel="stylesheet" href="sorting.css"><link rel="stylesheet" href="record.css">
+  <script src="app.js" defer></script><script src="sorting.js" defer></script>
+  <script defer src="../cabin-return.js"></script>
+  <link rel="stylesheet" href="english.css">
+</head>
+<body id="top">
+<a class="skip-main" href="#main">Skip to content</a>
+<main id="main">
+<section class="cover" aria-labelledby="cover-title">
+  <div class="shell cover-grid">
+    <div class="cover-type">
+      <p class="project-label"><span class="leaf-mark" aria-hidden="true"></span>SmartBin <i></i> Smart waste sorting system</p>
+      <h1 id="cover-title"><span>Felt Sorting</span> <em>Workshop</em><span class="yarn-tail" aria-hidden="true"></span></h1>
+      <p class="cover-copy">Drop in a drink can with me. Watch the camera identify it and see how two servos tip it into the right bin.</p>
+      <div class="cover-actions"><a class="sewn-button" href="#sorting"><span class="can-mark" aria-hidden="true"></span>Try sorting</a><a class="film-link" href="#film"><span class="felt-play" aria-hidden="true"></span>Watch the demo</a></div>
+      <p class="role-note"><span class="thread-spool" aria-hidden="true"></span>My role <i>/</i><strong>Controls and communication between modules</strong></p>
+    </div>
+    <figure class="felt-figure">
+      <div class="figure-stage">
+        <img src="assets/workshop-girl.webp" width="1448" height="1086" fetchpriority="high" alt="A felt girl with two low pigtails reaches from the left to place an orange can into the round opening.">
+        <button class="pin camera-pin" type="button" data-part="camera" aria-label="How the camera works" aria-pressed="false" aria-controls="part-text"><span>+</span></button>
+        <button class="pin tray-pin" type="button" data-part="tray" aria-label="How the tilting platform works" aria-pressed="false" aria-controls="part-text"><span>+</span></button>
+      </div>
+      <figcaption class="scene-caption"><span class="stitched-cross" aria-hidden="true">✳</span><span id="part-text" aria-live="polite">Tap a stitched button to explore the parts.</span></figcaption>
+    </figure>
+  </div>
+  <div class="hem" aria-hidden="true"></div>
+</section>
+<section id="sorting" aria-labelledby="sort-heading">
+  <div class="shell sort-shell">
+    <div class="sort-intro">
+      <h2 id="sort-heading">Try a drop</h2>
+      <p>Choose a felt item and press Drop. Try 23 votes, then 24, and see what changes. Each frame gives the item’s category one vote if the camera recognizes it.</p>
+    </div>
+    <div class="sort-workshop">
+      <div class="sort-stage-side">
+        <div class="sort-stage" data-stage="idle" role="group" aria-label="Choose a felt item">
+          <div class="sort-route"></div>
+          <div class="sort-hub"><div class="sort-hub-top"></div></div>
+          <button type="button" class="sort-pocket" data-pocket="1" style="--x:32%;--y:19%;--lean:-7deg"><span>Tissue</span></button>
+          <button type="button" class="sort-pocket" data-pocket="2" style="--x:68%;--y:19%;--lean:7deg"><span>Can</span></button>
+          <button type="button" class="sort-pocket" data-pocket="3" aria-label="Battery, hazardous waste" style="--x:82%;--y:50%;--lean:7deg"><span>Battery</span></button>
+          <button type="button" class="sort-pocket" data-pocket="4" aria-label="Banana peel, food waste" style="--x:68%;--y:81%;--lean:-5deg"><span>Food</span></button>
+          <button type="button" class="sort-pocket" data-pocket="5" aria-label="Cardboard box" style="--x:32%;--y:81%;--lean:5deg"><span>Box</span></button>
+          <button type="button" class="sort-pocket" data-pocket="6" aria-label="Ceramic shard, other waste" style="--x:18%;--y:50%;--lean:-7deg"><span>Other</span></button>
+          <div class="sort-item-track"><div class="sort-piece" data-kind="2"><i></i></div><img class="sort-prop" src="assets/item-2.webp" alt="" decoding="async"></div>
+          <div class="sort-scanline"></div>
+        </div>
+        <div class="sort-stage-caption"><span class="sort-caption-symbol" aria-hidden="true"></span>Six-way sorter<span>Illustrative bin layout</span></div>
+      </div>
+      <div class="sort-desk">
+        <label class="sort-label" for="sort-item">What will you drop?</label>
+        <div class="sort-select-wrap">
+          <select id="sort-item">
+            <option value="2" selected>Drink can</option><option value="1">Tissue</option>
+            <option value="3">Battery · Hazardous</option><option value="4">Banana peel · Food</option>
+            <option value="5">Cardboard box</option><option value="6">Ceramic shard · Other</option>
+          </select>
+        </div>
+        <div class="sort-vote-row"><label class="sort-label" for="sort-votes">Frames voting for this item</label><output for="sort-votes" id="sort-votes-out">24 <small>/ 30</small></output></div>
+        <input id="sort-votes" type="range" min="0" max="30" step="1" value="24" aria-describedby="sort-threshold">
+        <div class="sort-range-foot"><span id="sort-threshold">24 votes needed</span><button type="button" id="sort-boundary">Try 23 votes</button></div>
+        <button type="button" id="sort-drop"><span class="sort-drop-sign" aria-hidden="true"></span><span>Drop</span></button>
+        <p id="sort-status" role="status" aria-live="polite" aria-atomic="true">The sorter is ready for your first item.</p>
+      </div>
+    </div>
+    <details class="sort-registers">
+      <summary>Show the control settings for this drop<span aria-hidden="true"></span></summary>
+      <div class="sort-reg-grid">
+        <div><span>K210 class byte</span><code id="sort-code">‘2’ · 0x32</code></div>
+        <div><span>Gate control pin</span><code id="sort-gpio">PC2 · LOW</code></div>
+        <div><span>TIM4 compare values · CH1 / CH2</span><code id="sort-timer">1350 / 2480</code></div>
+        <div><span>Sent to MP157 · Hex</span><code id="sort-forward">32 0D 0A</code></div>
+      </div>
+      <p>This simulation follows the archived demo firmware. The K210 tallies votes every 30 frames. Here we assume the remaining votes are split across several classes. The STM32 serial receiver waits for CR and LF to mark the end of a message, selects a gate by class and gradually adjusts both servos.</p>
+    </details>
+  </div>
+</section>
+<section class="rec-journal" id="journal" aria-labelledby="rec-title">
+  <div class="shell">
+    <header class="rec-heading">
+      <p class="rec-kicker">Prototype notes</p>
+      <h2 id="rec-title">How the platform tilts</h2>
+      <p>I worked on the control electronics and communication links. Follow a single item to see how one character tells two servos which way to tip the platform.</p>
+    </header>
+    <div class="rec-film-row" id="film">
+      <figure class="rec-film">
+        <video controls playsinline preload="none" width="1280" height="720" poster="assets/demo-poster.webp" aria-label="Overhead view of the prototype tipping items in two directions and returning to level">
+          <source src="assets/demo.mp4" type="video/mp4">
+          <a href="assets/demo.mp4">Open the prototype video</a>
+        </video>
+        <figcaption><span>Overhead view · One continuous take</span><span>14.5 s / Real time</span></figcaption>
+      </figure>
+      <div class="rec-observe">
+        <h3>Watch the second tilt</h3>
+        <p>A flat pink item slides out on the side closest to the camera. Wait for the tray to level out, then see where the yellow box goes.</p>
+        <dl class="rec-cues">
+          <div><dt><button type="button" data-seek="4" aria-label="Jump to 4 seconds">00:04</button></dt><dd>The tray tilts toward the camera.</dd></div>
+          <div><dt><button type="button" data-seek="9" aria-label="Jump to 9 seconds">00:09</button></dt><dd>The yellow box goes in.</dd></div>
+          <div><dt><button type="button" data-seek="12" aria-label="Jump to 12 seconds">00:12</button></dt><dd>The box slides out on the left.</dd></div>
+        </dl>
+      </div>
+    </div>
+    <div class="rec-notebook">
+      <div class="rec-album" aria-label="Photos of the prototype">
+        <figure class="rec-print"><img id="album-image" src="assets/hero.webp" alt="Six bins surround the central sorting platform." loading="lazy" width="1569" height="1404"><figcaption><span id="album-caption">Six-way sorter</span><button id="album-swap" type="button">See camera board</button></figcaption></figure>
+        <figure class="rec-print rec-print-two"><img src="assets/mechanism.webp" alt="Two servos and metal linkages beneath the tray drive the tilting mechanism." loading="lazy" width="927" height="695"><figcaption>Servos and linkages from below</figcaption></figure>
+      </div>
+      <div class="rec-notes">
+        <h3>Follow one character</h3>
+        <dl>
+          <div><dt>How does the receiver know a message is complete?</dt><dd>For a drink can, the K210 runs at <code>115200 Bd</code> and sends the character <code>'2'</code>. The archived STM32 receiver waits for a carriage return and a line feed before it marks the message complete. During integration, we had to check that both ends used the same terminator.</dd><dd class="rec-bytes"><code>32</code><code>0D</code><code>0A</code><span>Class character + CR + LF (hex)</span></dd></div>
+          <div><dt>How does a class trigger movement?</dt><dd>For a can, the STM32F427 demo firmware drives pin <code>PC2</code> low to release the magnetic latch on the target gate. The two PWM channels on TIM4 use compare values of <code>1350</code> and <code>2480</code>. The servos move the linkages to tip the tray toward that gate.</dd></div>
+          <div><dt>Where does the sorting data go?</dt><dd>
+            <p>I used the MP157 as a gateway. It received waste classifications from the STM32F427 over a serial connection and combined them with temperature, light and orientation readings. On Linux, I packaged the data as JSON and sent it to the backend server over a TCP socket.</p>
+            <p>In the cloud setup, the MP157 acts as an MQTT client and reports waste categories, deposited quantities and device status to Huawei Cloud IoTDA. The backend retrieves the data over HTTP, parses it and stores it in MySQL. It then streams updates over WebSocket to a dashboard that shows device status and charts waste totals by category in real time.</p>
+          </dd></div>
+        </dl>
+        <details class="chassis-note"><summary>How does the chassis receive commands?</summary><p>The STM32F427 translates PS2 controller input into commands for the Mecanum wheels, sends them to the drives over CAN and reads motor feedback. The combination of the four wheel speeds determines how the chassis translates or spins.</p></details>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+<footer class="endpaper"><div class="shell"><span><b>Felt Sorting Workshop</b><span class="foot-sub">SmartBin · Controls and communication</span></span><a href="#top">Back to top</a></div></footer>
+</body></html>

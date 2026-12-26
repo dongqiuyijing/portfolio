@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#faf8f1">
+  <meta name="description" content="从草地出发，骑车探索周宜静的机器人项目、研究论文与工作经历。">
+  <title>世界漫游 · 周宜静</title>
+  <link rel="canonical" href="https://dongqiuyijing.github.io/portfolio/">
+  <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48 64x64 256x256">
+  <link rel="icon" type="image/png" sizes="256x256" href="assets/favicon.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png">
+  <meta name="author" content="周宜静 / Yijing Zhou">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://dongqiuyijing.github.io/portfolio/">
+  <meta property="og:title" content="世界漫游 · 周宜静">
+  <meta property="og:description" content="在微缩世界里探索我的机器人项目、研究论文与工作经历。">
+  <meta property="og:image" content="https://dongqiuyijing.github.io/portfolio/assets/portfolio-preview.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="草地上的项目小屋、研究画廊和职业大厦">
+  <meta name="twitter:card" content="summary_large_image">
+  <script>
+    if(location.hash==='#tower/inside'){
+      const scene=document.createElement('link');
+      scene.rel='preload';scene.as='image';scene.href='assets/career-floors.webp';
+      document.head.append(scene);
+    }
+  </script>
+  <link rel="stylesheet" href="world.css">
+  <link rel="stylesheet" href="rooms.css">
+  <link rel="stylesheet" href="studio-pictures.css">
+  <link rel="stylesheet" href="portrait-viewer.css">
+  <link rel="stylesheet" href="navigation.css">
+  <noscript><style>#world[aria-busy="true"]>.map-loading,#worldCamera{display:none}#world[aria-busy="true"]>.pan{visibility:visible}#terrain>:not(noscript){display:none}</style></noscript>
+</head>
+<body>
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
+    <symbol id="i-compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2.2 4.8-4.8 2.2 2.2-4.8z"/></symbol>
+    <symbol id="i-robot" viewBox="0 0 24 24"><circle cx="6" cy="14" r="2.7"/><circle cx="12" cy="5" r="2.4"/><path d="M2 22v-2l2-3h5l2 3v2H2Zm2-10L10 4m-2 9 6-7m0-2h5m-5 3h4m3-4-2 2 1 3 2 1m-2 1v2"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 2v13m-6-6 6 6 6-6M3 15v5h18v-5"/></symbol>
+    <symbol id="i-door" viewBox="0 0 24 24"><path d="M3 21h18M6 21V4l10-1v18m0-15h3v15m-7-8h.1"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6.5c-3-2-6-2.3-9-1v13c3-1.3 6-1 9 1 3-2 6-2.3 9-1v-13c-3-1.3-6-1-9 1Zm0 0v13"/></symbol>
+    <symbol id="i-sound" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM16 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/></symbol>
+    <symbol id="i-mute" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM17 9l5 6m0-6-5 6"/></symbol>
+    <symbol id="i-bike" viewBox="0 0 24 24"><circle cx="5" cy="16.5" r="3.6"/><circle cx="19" cy="16.5" r="3.6"/><path d="m5 16.5 4.5-8 4 8H5m8.5 0 4-8m-2.2-4h2l2 12M7.5 8.5h5"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 1 1 14 0Z"/><circle cx="12" cy="10" r="2.3"/></symbol>
+    <symbol id="i-expand" viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path d="M9 5v14m6-14v14" stroke-width="3"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="m8 5 11 7-11 7z"/></symbol>
+    <symbol id="i-route" viewBox="0 0 24 24"><circle cx="5" cy="7" r="2"/><circle cx="19" cy="17" r="2"/><path d="M7 7h9a3 3 0 0 1 0 6H8a2 2 0 0 0 0 4h9"/></symbol>
+    <symbol id="i-cross" viewBox="0 0 24 24"><path d="m6 6 12 12m0-12L6 18"/></symbol>
+    <symbol id="i-music" viewBox="0 0 24 24"><path d="M9 17V6l11-2v11M9 9l11-2"/><ellipse cx="6.5" cy="18" rx="2.5" ry="1.7"/><ellipse cx="17.5" cy="16" rx="2.5" ry="1.7"/></symbol>
+  </defs></svg>
+  <header class="masthead"><div class="shell header-inner">
+    <nav aria-label="主导航" data-en-label="Main navigation">
+      <button class="nav-item chosen" id="home" aria-current="page"><svg aria-hidden="true"><use href="#i-compass"/></svg><span data-en="Explore">世界漫游</span></button>
+      <button class="nav-item" id="featured" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#i-robot"/></svg><span data-en="Key Experiences">核心经历</span></button>
+      <button class="nav-item" id="guide" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#i-book"/></svg><span data-en="Route Guide">路线手册</span></button>
+      <a class="nav-item" id="resume" href="Yijing-Zhou.pdf" target="_blank" rel="noopener" download="周宜静-机器人研发简历.pdf"><svg aria-hidden="true"><use href="#i-download"/></svg><span data-en="Download CV">下载简历</span></a>
+    </nav>
+    <div class="world-actions">
+      <button id="sound" class="sound" aria-pressed="false"><svg><use href="#i-mute"/></svg><span>声音关</span></button>
+      <button id="journey" class="primary"><svg><use href="#i-bike"/></svg><span>与我同行！</span></button>
+    </div>
+  </div></header>
+  <main class="shell">
+    <h1 class="sr" data-en="My Little World · Yijing Zhou">世界漫游 · 周宜静</h1>
+    <section id="world" aria-label="可探索的微缩世界" data-en-label="Interactive miniature world" aria-busy="true">
+      <div class="map-loading" data-en="Loading the meadow…" role="status">正在进入个人世界…</div>
+      <div class="pan" id="pan"><div class="terrain" id="terrain">
+        <template id="fallbackLand"><img class="land" src="assets/meadow.webp" draggable="false" alt="蜿蜒的小路从花草地通往 Project Cabin、Research Gallery 和 Career Tower"></template>
+        <noscript><img class="land" src="assets/meadow.webp" alt="草地上的小路连着三座建筑"></noscript>
+        <div id="village" aria-label="微缩村庄，拖动人物可转身，轻点建筑进入" data-en-label="Drag the character to turn. Select a building to enter."></div>
+        <button class="building cabin-shape" data-door="1" tabindex="-1" aria-label="走进 Project Cabin" data-en-label="Enter Project Cabin"></button>
+        <button class="building gallery-shape" data-door="2" tabindex="-1" aria-label="走进 Research Gallery" data-en-label="Enter Research Gallery"></button>
+        <button class="building tower-shape" data-door="3" tabindex="-1" aria-label="走进 Career Tower" data-en-label="Enter Career Tower"></button>
+        <div class="actor" id="actor"><canvas aria-label="在草地上跳 Jazz 的女孩" id="avatar"></canvas><div class="notes" aria-hidden="true">♫ <b>♪</b></div></div>
+        <button type="button" id="inspectDancer" class="dancer-label" aria-haspopup="dialog" aria-label="查看人物正面视图" data-en-label="View character from the front" hidden><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10" cy="10" r="6.25"/><path d="m15 15 5.5 5.5M7.5 10h5M10 7.5v5"/></svg><span data-en="View character">查看人物</span></button>
+        <button class="marker m1" lang="en" data-door="1"><b>01</b> Project Cabin</button>
+        <button class="marker m2" lang="en" data-door="2"><b>02</b> Research Gallery</button>
+        <button class="marker m3" lang="en" data-door="3"><b>03</b> Career Tower</button>
+      </div></div>
+      <div class="place"><span class="live-dot"></span><span id="placeName">草地起点</span></div>
+      <div class="map-sign"><svg><use href="#i-compass"/></svg> WORLD MAP</div>
+      <div class="world-tools"><button id="pause" aria-label="暂停人物动画" title="暂停人物动画" aria-pressed="false"><svg><use href="#i-pause"/></svg></button><button id="expand" aria-label="展开地图" title="展开地图" aria-pressed="false"><svg><use href="#i-expand"/></svg></button></div>
+      <div id="worldCamera"><div class="map-controls-space" aria-hidden="true">
+        <div class="model-controls"><span id="mapTurnHint">拖动人物可转身，轻点建筑进入</span><div class="turn-tools"><i></i><i></i><i></i></div></div>
+        <div class="map-track"></div>
+      </div></div>
+    </section>
+    <section class="itinerary" aria-labelledby="routeTitle"><div class="route-head"><h2 id="routeTitle"><svg><use href="#i-route"/></svg><span data-en="Tour stops">漫游路线</span></h2><span id="counter">01 <i>/</i> 04</span></div><div id="stops" class="stops"></div></section>
+  </main>
+  <footer class="shell"><span data-en="Yijing Zhou · My Little World">世界漫游 · My Little World</span><span>© 2026 Yijing Zhou</span><span><svg><use href="#i-pin"/></svg> <span data-en="Interactive portfolio">个人互动作品集</span></span></footer>
+  <dialog id="handbook" aria-labelledby="directoryTitle">
+    <div class="guide-head"><h2 id="directoryTitle"><svg aria-hidden="true"><use href="#i-book"/></svg><span></span></h2>
+    <button class="icon-btn" id="closeGuide" aria-label="关闭，返回地图" data-en-label="Close and return to map"><svg><use href="#i-cross"/></svg></button></div>
+    <div id="guideList"></div>
+  </dialog>
+  <div id="announcement" class="sr" role="status"></div>
+  <script src="locale.js"></script>
+  <script src="vendor/three.min.js"></script>
+  <script src="landscape.js"></script><script src="buildings.js"></script><script src="room-models.js"></script>
+  <script src="cabin-character.js"></script><script src="cabin-visitor.js"></script><script src="cabin-outline.js"></script><script src="cabin-studio.js"></script><script src="cabin-flat.js"></script>
+  <script src="model-stage.js"></script><script src="model-controls.js"></script>
+  <script src="actor.js"></script><script src="dance-frames.js"></script><script src="avatar-model.js"></script><script src="avatar-pose.js"></script><script src="rider-model.js"></script>
+  <script src="tour-traveller.js"></script>
+  <script src="portrait-viewer.js"></script>
+  <script src="assets/gallery-musician/gallery-musician.js"></script><script src="studio-pictures.js"></script><script src="gallery-room.js"></script>
+  <script src="projects.js"></script><script src="research.js"></script><script src="rooms.js"></script><script src="world.js"></script>
+</body></html>

@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#faf1e1">
+  <meta name="description" content="在毛毡分拣工坊里投放一只易拉罐，探索云联智拣智能垃圾分类系统的电控和通信。">
+  <title>毛毡分拣工坊 · 云联智拣</title>
+  <link rel="icon" href="assets/item-2.webp" type="image/webp">
+  <link rel="stylesheet" href="style.css"><link rel="stylesheet" href="sorting.css"><link rel="stylesheet" href="record.css">
+  <script src="app.js" defer></script><script src="sorting.js" defer></script>
+  <script defer src="../cabin-return.js"></script>
+</head>
+<body id="top">
+<a class="skip-main" href="#main">跳到正文</a>
+<main id="main">
+<section class="cover" aria-labelledby="cover-title">
+  <div class="shell cover-grid">
+    <div class="cover-type">
+      <p class="project-label"><span class="leaf-mark" aria-hidden="true"></span>云联智拣 <i></i> 智能垃圾分类系统</p>
+      <h1 id="cover-title"><span>毛茸茸的</span><em>分拣工坊</em><span class="yarn-tail" aria-hidden="true"></span></h1>
+      <p class="cover-copy">和我一起投一只易拉罐。看看镜头怎样认出它，两只舵机又怎样把它送进对应的小桶。</p>
+      <div class="cover-actions"><a class="sewn-button" href="#sorting"><span class="can-mark" aria-hidden="true"></span>试着投放</a><a class="film-link" href="#film"><span class="felt-play" aria-hidden="true"></span>看实物短片</a></div>
+      <p class="role-note"><span class="thread-spool" aria-hidden="true"></span>我的分工 <i>/</i><strong>电控与模块通信</strong></p>
+    </div>
+    <figure class="felt-figure">
+      <div class="figure-stage">
+        <img src="assets/workshop-girl.webp" width="1448" height="1086" fetchpriority="high" alt="扎着低双辫的毛毡女孩站在工坊左侧，伸手把橘色易拉罐递向圆形投放口。">
+        <button class="pin camera-pin" type="button" data-part="camera" aria-label="查看视觉镜头说明" aria-pressed="false" aria-controls="part-text"><span>+</span></button>
+        <button class="pin tray-pin" type="button" data-part="tray" aria-label="查看倾倒平台说明" aria-pressed="false" aria-controls="part-text"><span>+</span></button>
+      </div>
+      <figcaption class="scene-caption"><span class="stitched-cross" aria-hidden="true">✳</span><span id="part-text" aria-live="polite">点一点图上的线扣，探看工坊里的零件。</span></figcaption>
+    </figure>
+  </div>
+  <div class="hem" aria-hidden="true"></div>
+</section>
+<section id="sorting" aria-labelledby="sort-heading">
+  <div class="shell sort-shell">
+    <div class="sort-intro">
+      <h2 id="sort-heading">来，投一件试试。</h2>
+      <p>点选一件毛毡物品，再按下投放。把支持它的帧数从 23 调到 24，看看分拣台会怎样回应。</p>
+    </div>
+    <div class="sort-workshop">
+      <div class="sort-stage-side">
+        <div class="sort-stage" data-stage="idle" role="group" aria-label="点选毛毡物件">
+          <div class="sort-route"></div>
+          <div class="sort-hub"><div class="sort-hub-top"></div></div>
+          <button type="button" class="sort-pocket" data-pocket="1" style="--x:32%;--y:19%;--lean:-7deg"><span>纸巾</span></button>
+          <button type="button" class="sort-pocket" data-pocket="2" style="--x:68%;--y:19%;--lean:7deg"><span>易拉罐</span></button>
+          <button type="button" class="sort-pocket" data-pocket="3" style="--x:82%;--y:50%;--lean:7deg"><span>有害</span></button>
+          <button type="button" class="sort-pocket" data-pocket="4" style="--x:68%;--y:81%;--lean:-5deg"><span>厨余</span></button>
+          <button type="button" class="sort-pocket" data-pocket="5" style="--x:32%;--y:81%;--lean:5deg"><span>纸箱</span></button>
+          <button type="button" class="sort-pocket" data-pocket="6" style="--x:18%;--y:50%;--lean:-7deg"><span>其他</span></button>
+          <div class="sort-item-track"><div class="sort-piece" data-kind="2"><i></i></div><img class="sort-prop" src="assets/item-2.webp" alt="" decoding="async"></div>
+          <div class="sort-scanline"></div>
+        </div>
+        <div class="sort-stage-caption"><span class="sort-caption-symbol" aria-hidden="true"></span>六向分拣台 · 互动示意<span>桶位按演示排列</span></div>
+      </div>
+      <div class="sort-desk">
+        <label class="sort-label" for="sort-item">投放什么？</label>
+        <div class="sort-select-wrap">
+          <select id="sort-item">
+            <option value="2" selected>易拉罐</option><option value="1">纸巾</option>
+            <option value="3">废电池 · 有害垃圾</option><option value="4">香蕉皮 · 厨余垃圾</option>
+            <option value="5">纸箱</option><option value="6">碎瓷片 · 其他垃圾</option>
+          </select>
+        </div>
+        <div class="sort-vote-row"><label class="sort-label" for="sort-votes">支持该类的帧数</label><output for="sort-votes" id="sort-votes-out">24 <small>/ 30</small></output></div>
+        <input id="sort-votes" type="range" min="0" max="30" step="1" value="24" aria-describedby="sort-threshold">
+        <div class="sort-range-foot"><span id="sort-threshold">放行门槛为 24 票</span><button type="button" id="sort-boundary">试试 23 票</button></div>
+        <button type="button" id="sort-drop"><span class="sort-drop-sign" aria-hidden="true"></span><span>投放一次</span></button>
+        <p id="sort-status" role="status" aria-live="polite" aria-atomic="true">分拣台已就位，等你投放。</p>
+      </div>
+    </div>
+    <details class="sort-registers">
+      <summary>查看这次设置对应的控制参数<span aria-hidden="true"></span></summary>
+      <div class="sort-reg-grid">
+        <div><span>K210 类别字节</span><code id="sort-code">‘2’ · 0x32</code></div>
+        <div><span>目标门 GPIO</span><code id="sort-gpio">PC2 · LOW</code></div>
+        <div><span>TIM4 比较值 · CH1 / CH2</span><code id="sort-timer">1350 / 2480</code></div>
+        <div><span>转发至 MP157 · HEX</span><code id="sort-forward">32 0D 0A</code></div>
+      </div>
+      <p>按存档演示固件推演。K210 每 30 帧投票一次，本次假设其余票分散在多个类别。STM32 的串口接收程序以 CR LF 判定帧结束，按类别选择侧门并逐步调整双舵机。</p>
+    </details>
+  </div>
+</section>
+<section class="rec-journal" id="journal" aria-labelledby="rec-title">
+  <div class="shell">
+    <header class="rec-heading">
+      <p class="rec-kicker">原型手记</p>
+      <h2 id="rec-title">打开原型，看它怎样倾倒。</h2>
+      <p>在这台装置里，我主要负责电控和通信。沿着一次投放，可以看见一个类别字符怎样让两只舵机配合，把平台送向指定的一侧。</p>
+    </header>
+    <div class="rec-film-row" id="film">
+      <figure class="rec-film">
+        <video controls playsinline preload="none" width="1280" height="720" poster="assets/demo-poster.webp" aria-label="俯拍原型台架，平台先后向两个方向倾倒物品并回正">
+          <source src="assets/demo.mp4" type="video/mp4">
+          <a href="assets/demo.mp4">打开台架实拍视频</a>
+        </video>
+        <figcaption><span>原型台架 · 连续俯拍</span><span>14.5 秒 / 原速</span></figcaption>
+      </figure>
+      <div class="rec-observe">
+        <h3>留意第二次转向</h3>
+        <p>粉色片状物从靠近镜头的一侧滑出。等平台回正，再看黄色方盒落向哪里。</p>
+        <dl class="rec-cues">
+          <div><dt><button type="button" data-seek="4" aria-label="跳到第 4 秒">00:04</button></dt><dd>平台向近侧倾斜</dd></div>
+          <div><dt><button type="button" data-seek="9" aria-label="跳到第 9 秒">00:09</button></dt><dd>黄色方盒放入</dd></div>
+          <div><dt><button type="button" data-seek="12" aria-label="跳到第 12 秒">00:12</button></dt><dd>方盒从左侧滑出</dd></div>
+        </dl>
+      </div>
+    </div>
+    <div class="rec-notebook">
+      <div class="rec-album" aria-label="实机部件照片">
+        <figure class="rec-print"><img id="album-image" src="assets/hero.webp" alt="六个收集桶环绕在整机的中央分拣平台旁" loading="lazy" width="1569" height="1404"><figcaption><span id="album-caption">六向分拣整机</span><button id="album-swap" type="button">看视觉板</button></figcaption></figure>
+        <figure class="rec-print rec-print-two"><img src="assets/mechanism.webp" alt="分拣平台下方，两只舵机和金属连杆连接着倾倒机构" loading="lazy" width="927" height="695"><figcaption>从下方看双舵机与连杆</figcaption></figure>
+      </div>
+      <div class="rec-notes">
+        <h3>沿着一个字符拆开看</h3>
+        <dl>
+          <div><dt>串口怎样认出一帧？</dt><dd>以易拉罐为例，K210 以 <code>115200 Bd</code> 发出字符 <code>'2'</code>。存档中的 STM32 接收程序要等回车、换行才标记收齐，因此联调时需要核对双方的帧尾约定。</dd><dd class="rec-bytes"><code>32</code><code>0D</code><code>0A</code><span>类别字符 + CR + LF（十六进制）</span></dd></div>
+          <div><dt>一个类别怎样变成动作？</dt><dd>在 STM32F427 的演示分支中，易拉罐对应的侧门控制脚 <code>PC2</code> 被拉低，目标侧门解除吸合。定时器 TIM4 两路 PWM 的目标比较值分别为 <code>1350</code> 和 <code>2480</code>，双舵机借连杆把平台推向该侧。</dd></div>
+          <div><dt>投放数据怎样送出去？</dt><dd>
+            <p>我使用 MP157 作为设备网关，通过串口接收 STM32F427 发来的垃圾分类结果，并整合温度、光照和姿态等传感器数据。在 Linux 端，将数据封装为 JSON，通过 TCP Socket 发送至后端服务器。</p>
+            <p>在云端接入方案中，MP157 作为 MQTT 客户端，向华为云 IoTDA 平台上报垃圾类别、投放量及设备运行状态。后端通过 HTTP 获取并解析设备数据，存入 MySQL 数据库，再通过 WebSocket 将实时数据推送至管理端，实现设备状态监控与垃圾分类统计可视化。</p>
+          </dd></div>
+        </dl>
+        <details class="chassis-note"><summary>底盘的运动指令走哪条线？</summary><p>STM32F427 接收 PS2 手柄指令，将其转换成麦克纳姆轮的控制量，经 CAN 发给驱动器并读取电机反馈。四个轮子的速度组合决定整机平移或自旋。</p></details>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+<footer class="endpaper"><div class="shell"><span><b>毛毡分拣工坊</b><span class="foot-sub">云联智拣 · 电控与通信</span></span><a href="#top">回到工坊门口</a></div></footer>
+</body></html>

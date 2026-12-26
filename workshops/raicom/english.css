@@ -1,0 +1,23 @@
+.cover h1 {font-size:clamp(2.1rem,4.7vw,4.15rem);letter-spacing:-.04em}
+.cover-copy .kicker,.section-head .kicker {letter-spacing:.01em}
+.section-head h2,.match-film h3,.year-card h3 {text-wrap:balance;letter-spacing:-.025em}
+.intro,.year-card > p:last-child,.notes-grid p,.field-grid p {line-height:1.7}
+.time,.evidence-tools {flex-wrap:wrap}
+#route-workshop .fw-modes button {flex:1 1 6.2rem}
+#route-workshop .fw-sequence li,#route-workshop .fw-figcaption {font-size:.875rem}
+#route-workshop .fw-explanation {line-height:1.6}
+#route-workshop .fw-zone .fw-zone-role {letter-spacing:0}
+@media (max-width:740px) {
+  .cover h1 {font-size:clamp(2.2rem,8.2vw,3.5rem);text-wrap:balance}
+  .cover h1 em {white-space:nowrap}
+  .brand {white-space:normal;line-height:1.25}
+  .bar nav {column-gap:1rem}
+  .cover-link {padding-inline:.6rem}
+}
+@media (max-width:500px) {
+  .evidence-tools strong {flex:1 0 100%;font-size:.95rem}
+  .evidence-tools {padding:.5rem}
+  .evidence-scroll {max-height:66dvh}
+  .evidence-scroll img {max-height:66dvh}
+  .bar {gap:.25rem}
+}

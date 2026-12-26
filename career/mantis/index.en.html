@@ -1,0 +1,353 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f2e8">
+  <meta name="description" content="Yijing Zhou’s engineering notes on Mantis, a dual-arm inspection system. Follow the work from side-mounted arms and six-face inspection to visual search and short-term spatial memory.">
+  <title>Mantis Dual-Arm Engineering Notebook · Yijing Zhou</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.en.css">
+  <script src="site.js" defer></script>
+  <script src="../tower-return.js" defer></script>
+</head>
+<body id="top">
+  <a class="skip-link" href="#content">Skip to content</a>
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="brand" href="#top" aria-label="Mantis dual-arm notebook home">
+        <svg width="30" height="30" viewBox="0 0 30 30" fill="none" aria-hidden="true">
+          <rect x="1" y="1" width="28" height="28" rx="7" stroke="currentColor"/>
+          <path d="M7 21v-9l5 4 3-7 3 7 5-4v9" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span>Mantis <span class="brand-detail">/</span> Dual-Arm Notebook</span>
+      </a>
+      <nav class="site-nav" aria-label="Sections">
+        <a href="#journal">Notes</a>
+        <a href="#handover">Handovers</a>
+        <a href="#orchestration">Task planning</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="shell" id="content">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <p class="eyebrow">Yijing Zhou’s engineering notes</p>
+        <h1 id="hero-title">I set up two robot arms <em>and taught them to act on feedback.</em></h1>
+        <p class="hero-deck">I started by aligning the coordinate frames of two side-mounted arms and calibrating their tool center points. Then I linked visual localization, six-face inspection and handovers so the robot could use what it saw to choose its next move.</p>
+        <div class="hero-actions"><a class="button" href="#journal">Read the notes</a><a href="#orchestration">Watch the agent at work</a></div>
+        <p class="hero-meta"><span class="status-dot" aria-hidden="true"></span>Work in progress <span aria-hidden="true">·</span> FAIRINO FR3 × 2</p>
+      </div>
+      <figure class="hero-figure">
+        <img class="hero-image" src="assets/o6-cover.webp" width="1400" height="788" fetchpriority="high" alt="Under a ring light, two side-mounted FR3 arms use O6 dexterous hands to pass a metal part at the center of the workstation.">
+        <span class="hero-tag">Robot footage · 00:38</span>
+        <figcaption><span>O6 handover</span><span>Two hands, one part</span></figcaption>
+      </figure>
+    </section>
+
+    <section class="section" id="journal" aria-labelledby="journal-title">
+      <header class="section-heading">
+        <p class="eyebrow">Engineering notes</p>
+        <h2 id="journal-title">How do you get a clear image of all six faces of a part?</h2>
+        <p class="section-lede">A gripper hides some of the surface it holds. I had one arm present three faces to the camera, then pass the part to the other arm for the remaining three. I had to account for the part’s position when setting focus, timing the transfer and planning both paths.</p>
+        <nav class="journal-nav" aria-label="Engineering topics">
+          <a href="#autofocus">Autofocus</a>
+          <a href="#coordination">Arm-to-arm handover</a>
+          <a href="#planning">Motion planning and trajectory optimization</a>
+          <a href="#vision">3D localization</a>
+          <a href="#frames">Coordinate frames and TCPs</a>
+        </nav>
+      </header>
+      <div class="journal-list">
+        <article class="journal-entry" id="autofocus" aria-labelledby="focus-title">
+          <div class="journal-copy">
+            <h3 id="focus-title">Autofocus</h3>
+            <p>The arm could return to the same inspection pose every time, yet a small change in grip depth could move the surface out of focus. To find the focal plane, I moved the part along the camera’s optical axis and measured image sharpness.</p>
+            <h4>Modeling the optical axis</h4>
+            <p>The Hikvision industrial camera sits at an angle. Moving the part vertically in the world frame makes it drift sideways in the image. I represented the optical axis as a unit vector <var>d</var> in the world frame. Starting from <var>p₀</var>, I held the tool orientation fixed and scanned along <span class="axis-formula">p(s) = p₀ + s · d</span>. That left just one variable to search, the distance <var>s</var> along the optical axis.</p>
+            <h4>Measuring sharpness</h4>
+            <p>For the first two faces, I gave SAM 2.1 a point at the center of the part. On the third face, that point fell inside a hole. I placed a positive point on the metal and a negative point in the hole. DeAOT then tracked the part across frames. To exclude the gripper and background, I used the Tenengrad method to measure mean gradient energy inside the mask. Sharper edges generally gave higher scores.</p>
+            <h4>Matching images to robot poses</h4>
+            <p>During testing, the robot reported its tool center point (TCP) pose at about 100 Hz, while the sharpness score updated about ten times a second. The arm had already moved by the time a score arrived. I used timestamps to match each image to the measured pose at exposure, then plotted sharpness against displacement along the optical axis. After a coarse search and a finer pass around the peak, I moved the arm back to that position, let it settle and checked focus again.</p>
+          </div>
+          <div class="journal-figures">
+            <figure class="journal-visual">
+              <div class="vision-compare" role="img" aria-label="SAM 2.1 prompts for the third face. The center point falls inside a hole. The second example places a positive point on the part and a negative point in the hole.">
+                <div class="vision-cell">
+                  <div class="vision-target"><div class="vision-part"></div><span class="vision-point point-center" aria-hidden="true">+</span></div>
+                  <span>Center point in the hole</span>
+                </div>
+                <div class="vision-cell">
+                  <div class="vision-target"><div class="vision-part"></div><span class="vision-point point-positive" aria-hidden="true">+</span><span class="vision-point point-negative" aria-hidden="true">−</span></div>
+                  <span>Positive on metal, negative in the hole</span>
+                </div>
+              </div>
+              <figcaption>Autofocus on face 3 · Positive and negative point prompts for SAM 2.1</figcaption>
+            </figure>
+            <figure class="journal-visual timing-example">
+              <figcaption>How far can a timing offset shift the focus?</figcaption>
+              <p>Assume a constant scan speed of 5 mm/s along the optical axis.</p>
+              <div class="timing-value">
+                <label for="focus-delay">Time offset</label>
+                <output for="focus-delay" id="delay-value">100 ms</output>
+              </div>
+              <input id="focus-delay" type="range" min="0" max="200" step="10" value="100" aria-valuetext="100 milliseconds">
+              <div class="timing-value">
+                <span>Position error</span>
+                <output for="focus-delay" id="distance-error">0.50 mm</output>
+              </div>
+              <p class="example-source">In this example, position error equals scan speed multiplied by the time offset.</p>
+            </figure>
+          </div>
+        </article>
+
+        <article class="journal-entry" id="coordination" aria-labelledby="coordination-title">
+          <div class="journal-copy">
+            <h3 id="coordination-title">Arm-to-arm handover</h3>
+            <h4>Finding room for both grippers</h4>
+            <p>Both grippers need to reach the same part from different directions, with room to approach and withdraw. I first defined the handover pose of the part in the world frame. From each gripper’s contact point and orientation, I calculated its target TCP pose and checked both paths for collisions.</p>
+            <h4>Timing the release</h4>
+            <p>During a test, a ROS 2 action reported that the trajectory had finished, but the hardware rejected the gripper command. I added measured joint feedback to the conditions for advancing each step. The first arm now holds the part in place while the second approaches and closes its gripper. The first arm releases and withdraws only after the system confirms the transfer. A timeout stops the sequence.</p>
+            <a class="journal-replay" href="#handover">Compare handovers with grippers and dexterous hands</a>
+          </div>
+          <figure class="journal-visual">
+            <img src="assets/gripper-cover.webp" loading="lazy" width="1280" height="720" alt="The grippers of two side-mounted FR3 arms approach a metal part from opposite sides under a ring light.">
+            <figcaption>Gripper handover at about 00:21. The first gripper holds the part steady as the second approaches.</figcaption>
+          </figure>
+        </article>
+
+        <article class="journal-entry" id="planning" aria-labelledby="planning-title">
+          <div class="journal-copy">
+            <h3 id="planning-title">Motion planning and trajectory optimization</h3>
+            <p>Sometimes a wrist rotation was enough to show the next face, yet the base and shoulder swung through a wide arc. I looked first at the target joint configuration, then at the entire path to it.</p>
+            <h4>Choosing a shorter route with inverse kinematics</h4>
+            <p>I ran the KDL inverse kinematics solver from the current joint positions and then from several other starting points. I removed duplicates and rejected solutions that violated joint limits, missed the target pose or caused a collision. I ranked the remaining solutions by weighted joint travel. For changes of face, I assigned higher costs to base and shoulder motion so the arm would favor the wrist when possible.</p>
+            <h4>Checking transitions and reusing trajectories</h4>
+            <p>I used MoveIt 2 with OMPL’s RRTConnect planner and modeled the part as an object attached to the gripper. Along each path, I checked for self-collisions and interference with the other arm, table and support column. At fixed stations, I reused verified trajectory segments to keep the path consistent across runs.</p>
+          </div>
+          <figure class="journal-visual plan-figure">
+            <table class="view-matrix">
+              <caption>Transitions between inspection poses</caption>
+              <thead>
+                <tr><th scope="col">From / To</th><th scope="col">Face 1</th><th scope="col">Face 2</th><th scope="col">Face 3</th></tr>
+              </thead>
+              <tbody>
+                <tr><th scope="row">Face 1</th><td>—</td><td>Yes</td><td>Yes</td></tr>
+                <tr><th scope="row">Face 2</th><td>Yes</td><td>—</td><td>Yes</td></tr>
+                <tr><th scope="row">Face 3</th><td>Yes</td><td>Yes</td><td>—</td></tr>
+              </tbody>
+            </table>
+            <figcaption>Each row is the starting pose and each column the destination. The planner found a path for all six single-arm transitions.</figcaption>
+          </figure>
+        </article>
+
+        <article class="journal-entry" id="vision" aria-labelledby="vision-title">
+          <div class="journal-copy">
+            <h3 id="vision-title">Locating small, irregular metal parts in 3D</h3>
+            <p>Metal reflects light, and a bounding box can include the table or a hole in the part. Before planning a grasp, I had to identify which pixels belonged to the part and locate those points in the robot’s coordinate frame.</p>
+            <h4>From a bounding box to a pixel mask</h4>
+            <p>I used Qwen to find the part’s 2D bounding box and SAM 3 to segment the pixels inside it. If the system cannot identify a usable target, it calls the VLX service.</p>
+            <h4>From depth measurements to a grasp pose</h4>
+            <p>I aligned the color and depth images from the wrist-mounted D405, extracted valid depth samples inside the mask and used the camera intrinsics to back-project pixels into 3D. The hand–eye calibration and the arm pose at exposure let me express the target in the base frame of the arm that would pick it up.</p>
+          </div>
+          <figure class="journal-visual location-figure">
+            <figcaption>One point in three coordinate systems</figcaption>
+            <dl class="location-steps">
+              <div><dt>Image</dt><dd>A pixel <code>(u, v)</code> inside the mask and its depth <code>Z</code></dd></div>
+              <div><dt>Camera</dt><dd>Back-project the pixel using the focal lengths and principal point to get <code>(X, Y, Z)</code></dd></div>
+              <div><dt>Arm base</dt><dd>Apply the camera-to-tool calibration and the tool-to-base transform at the instant of capture.</dd></div>
+            </dl>
+          </figure>
+        </article>
+
+        <article class="journal-entry" id="frames" aria-labelledby="frames-title">
+          <div class="journal-copy">
+            <h3 id="frames-title">Aligning both arms and calibrating the tools</h3>
+            <p>The two FR3 arms sit on opposite sides of a column. Their base frames have different origins and orientations. I connected both bases to a single ROS 2 TF tree with <code>world</code> as the common reference, then calibrated the TCP at the center of each tool’s grip.</p>
+            <h4 id="tcp">A repeatable 39 mm error</h4>
+            <p>In simulation, the robot completed the approach to a grasp, but a TF check consistently placed the tool about 39 mm above its target. I compared the two robot descriptions. The same <code>gripper_tcp</code> had an offset of 150 mm along the tool axis in MoveIt and 111 mm in the Gazebo model. The difference was exactly 39 mm.</p>
+            <p>I aligned the tool reference points in the planning and simulation models so inverse kinematics and final pose checks would use the same geometry.</p>
+          </div>
+          <div class="journal-figures">
+            <figure class="journal-visual frame-figure">
+              <svg class="frame-diagram" viewBox="0 0 460 176" role="img" aria-labelledby="frame-diagram-title frame-diagram-desc">
+                <title id="frame-diagram-title">TF tree for the two side-mounted arms</title>
+                <desc id="frame-diagram-desc">The world frame connects to the bases of both arms. Each base connects through its tool flange to its own TCP.</desc>
+                <g fill="none" stroke="currentColor" stroke-width="1.4">
+                  <path d="M230 47v15m-114 18V62h228v18M116 111v17m228-17v17"/>
+                  <rect x="181" y="14" width="98" height="33" rx="4" class="diagram-accent"/>
+                  <rect x="36" y="80" width="160" height="31" rx="4"/>
+                  <rect x="264" y="80" width="160" height="31" rx="4"/>
+                  <rect x="55" y="128" width="122" height="31" rx="4" stroke-dasharray="3 3"/>
+                  <rect x="283" y="128" width="122" height="31" rx="4" stroke-dasharray="3 3"/>
+                </g>
+                <g fill="currentColor" text-anchor="middle" dominant-baseline="middle" font-size="15">
+                  <text x="230" y="32" class="diagram-accent">world</text>
+                  <text x="116" y="96">Left arm base</text>
+                  <text x="344" y="96">Right arm base</text>
+                  <text x="116" y="144">Flange → TCP</text>
+                  <text x="344" y="144">Flange → TCP</text>
+                </g>
+              </svg>
+              <figcaption>Shared TF tree</figcaption>
+            </figure>
+            <figure class="journal-visual">
+              <div class="tcp-diagram" role="img" aria-label="The gripper TCP offset is 150 millimeters in MoveIt and 111 millimeters in Gazebo, a difference of 39 millimeters.">
+                <div class="tcp-row"><span>MoveIt</span><div class="tcp-bar tcp-long"></div><strong>150 mm</strong></div>
+                <div class="tcp-row"><span>Gazebo</span><div class="tcp-bar tcp-short"></div><strong>111 mm</strong></div>
+                <p class="tcp-delta">Difference <strong>39 mm</strong></p>
+              </div>
+              <figcaption>Two gripper models used in the same simulation</figcaption>
+            </figure>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="section" id="handover" aria-labelledby="handover-title">
+      <header class="section-heading">
+        <p class="eyebrow">Six-face inspection and handover</p>
+        <h2 id="handover-title">Two arms take turns with one part.</h2>
+        <p class="section-lede">One arm locates the part, picks it up and presents three faces at the inspection station. The other arm takes over, shows the remaining three faces and sorts the part according to the result. In the footage below, watch how the two arms keep the part steady as they pass it between them.</p>
+      </header>
+      <div class="replay-layout">
+        <figure class="video-panel" id="handover-panel" role="tabpanel" aria-labelledby="o6-tab">
+          <video id="handover-video" controls playsinline preload="metadata" poster="assets/o6-cover.webp" aria-label="Robot footage of a handover between two O6 dexterous hands">
+            <source src="assets/o6-handover.mp4" type="video/mp4">
+            <a href="assets/o6-handover.mp4">Open the O6 handover video</a>
+          </video>
+          <figcaption class="media-caption"><span id="media-label">O6 hands · Front view</span><span id="media-length">Real time · 1:10</span></figcaption>
+        </figure>
+        <div class="replay-guide">
+          <div class="tabs" role="tablist" aria-label="Choose an end effector">
+            <button class="tab" id="gripper-tab" type="button" role="tab" aria-selected="false" aria-controls="handover-panel" tabindex="-1" data-replay="gripper">Grippers</button>
+            <button class="tab" id="o6-tab" type="button" role="tab" aria-selected="true" aria-controls="handover-panel" data-replay="o6">O6 hands</button>
+          </div>
+          <p class="replay-desc" id="replay-description">From the front, watch both O6 hands line up with the part. Once the receiving hand has a firm grip, the other opens its fingers and pulls away.</p>
+          <ul class="chapter-list" aria-label="Jump to a moment in the handover" id="chapters">
+            <li><button class="chapter" type="button" data-time="35"><span>Both hands meet at the center</span><time datetime="PT35S">00:35</time></button></li>
+            <li><button class="chapter" type="button" data-time="38"><span>The receiving hand grasps the part</span><time datetime="PT38S">00:38</time></button></li>
+            <li><button class="chapter" type="button" data-time="42"><span>The first hand releases and withdraws</span><time datetime="PT42S">00:42</time></button></li>
+          </ul>
+          <p class="video-status" id="video-status" role="status"></p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section agent-section" id="orchestration" aria-labelledby="agent-title">
+      <header class="section-heading">
+        <p class="eyebrow">Agent-based task planning · In progress</p>
+        <h2 id="agent-title">What should the robot do next?</h2>
+        <p class="section-lede">I gave the agent a set of actions it can call to observe, grasp and hand over a part. Each action reports what the robot saw or whether it succeeded. The two demonstrations show how the agent uses that feedback to change viewpoints and how it can act on a position it recorded earlier.</p>
+      </header>
+      <div class="agent-wrap">
+        <ol class="agent-flow" aria-label="How instructions, actions and feedback work together">
+          <li><h3>Instruction</h3><p>Qwen turns a request into a sequence of proposed steps. Each step can use a new observation or a stored one.</p></li>
+          <li><h3>Action</h3><p>The program checks the steps, then calls the gesture or arm controls. MoveIt 2 plans the trajectory and ROS 2 executes it.</p></li>
+          <li><h3>Feedback</h3><p>Each action reports success or failure. The agent uses that result to decide whether to continue, wait or retry.</p></li>
+        </ol>
+      </div>
+
+      <div class="agent-demos">
+        <article class="task-demo" id="feedback-demo" aria-labelledby="feedback-demo-title" data-compare>
+          <header class="demo-heading">
+            <p class="eyebrow">ReAct loop · Robot demonstration</p>
+            <h3 id="feedback-demo-title">A second look from a different angle</h3>
+            <p>I asked Mantis to “point to the orange object on the table.” The arm moved to its first observation pose and took a picture. When the object was out of view, the agent moved the camera to the left side of the table for another look. It identified a carton of orange juice and pointed to it with its right index finger.</p>
+          </header>
+          <div class="compare-toolbar">
+            <button class="compare-play" type="button" data-pair-play>Play both</button>
+            <div class="compare-progress">
+              <input type="range" id="search-progress" min="0" max="14.07" step="0.01" value="0" data-pair-progress aria-label="Shared timeline for the control screen and robot footage">
+              <output for="search-progress" data-pair-time>00:00 / 00:14</output>
+            </div>
+            <div class="compare-chapters" role="group" aria-label="Key moments in the search for the orange object" data-chapter-list></div>
+          </div>
+          <div class="compare-media">
+            <figure class="compare-view">
+              <figcaption>Task interface <span>Screen recording</span></figcaption>
+              <video muted playsinline preload="metadata" poster="assets/search-gui-cropped.webp" data-view="gui" aria-label="Control screen during the search for the orange object"><source src="assets/search-gui-cropped.mp4" type="video/mp4"></video>
+            </figure>
+            <figure class="compare-view">
+              <figcaption>Robot motion <span>Camera footage</span></figcaption>
+              <video playsinline preload="metadata" poster="assets/search-robot-cropped.webp" data-view="robot" aria-label="Robot searching for the orange object"><source src="assets/search-robot-cropped.mp4" type="video/mp4"></video>
+            </figure>
+          </div>
+          <p class="compare-note" data-pair-status aria-live="polite">Both videos share a play button and a timeline. Select a step to jump to the same moment in both.</p>
+        </article>
+
+        <article class="task-demo" id="memory-demo" aria-labelledby="memory-demo-title" data-compare>
+          <header class="demo-heading">
+            <p class="eyebrow">Short-term spatial memory · Robot demonstration</p>
+            <h3 id="memory-demo-title">Recording a position and using it later</h3>
+            <p>During an inventory scan, Mantis saved the 3D positions of a green package and a gray cylinder. It then ran the grasp and handover sequence for the cylinder. At the end, I confirmed the green package had stayed in place. Mantis pointed to it using its saved position, without taking another picture. Positions remain available for ten minutes.</p>
+          </header>
+          <div class="compare-toolbar">
+            <button class="compare-play" type="button" data-pair-play>Play both</button>
+            <div class="compare-chapters" role="group" aria-label="Key moments in the inventory scan and handover" data-chapter-list></div>
+          </div>
+          <div class="compare-media">
+            <figure class="compare-view">
+              <figcaption>Task interface <span>Screen recording</span></figcaption>
+              <video controls muted playsinline preload="none" poster="assets/memory-gui.webp" data-view="gui" aria-label="Control screen during the inventory scan, grasp and handover"><source src="assets/memory-gui.mp4" type="video/mp4"></video>
+            </figure>
+            <figure class="compare-view">
+              <figcaption>Robot motion <span>Camera footage</span></figcaption>
+              <video controls playsinline preload="none" poster="assets/memory-robot.webp" data-view="robot" aria-label="Robot scanning the scene, grasping the cylinder and attempting a handover"><source src="assets/memory-robot.mp4" type="video/mp4"></video>
+            </figure>
+          </div>
+          <p class="compare-note" data-pair-status aria-live="polite">Select a step to align the two videos, or use the controls on either video to watch it separately.</p>
+          <p class="compare-note">The interface marked the action queue complete, but the grip was still unconfirmed. The robot footage shows the gray cylinder slipping out at the end.</p>
+        </article>
+      </div>
+
+      <section class="gesture-demos" id="gesture-demo" aria-labelledby="gesture-title">
+        <header class="demo-heading">
+          <p class="eyebrow">From language to gestures</p>
+          <h3 id="gesture-title">I asked for a photo. Mantis flashed two peace signs.</h3>
+          <p>I made waving and flashing a peace sign available as gestures the agent can call. I also tried generating a gesture on the spot. When I typed “Welcome everyone like a host,” Mantis checked the entire motion path before spreading its arms.</p>
+        </header>
+
+        <p class="gesture-hint" id="gesture-hint">Choose a frame to replay the request on the left and the robot’s response on the right.</p>
+        <div class="gesture-strip" role="group" aria-label="Choose a gesture" aria-describedby="gesture-hint">
+          <button type="button" class="gesture-shot" id="peace-media" data-gesture="peace"
+            aria-controls="gesture-player" aria-pressed="true" data-command="Let’s take a photo together.">
+            <img src="assets/gesture-peace.webp" loading="lazy" width="1234" height="1080" alt="Both O6 hands extend their index and middle fingers to form peace signs.">
+            <span class="shot-label"><strong>Peace signs</strong><time datetime="PT29.47S">00:29</time></span>
+          </button>
+          <button type="button" class="gesture-shot" id="greeting-media" data-gesture="greeting"
+            aria-controls="gesture-player" aria-pressed="false" data-command="Hello!">
+            <img src="assets/gesture-greeting.webp" loading="lazy" width="1234" height="1080" alt="Both hands open with palms facing forward and wave inward.">
+            <span class="shot-label"><strong>Wave</strong><time datetime="PT75.47S">01:15</time></span>
+          </button>
+          <button type="button" class="gesture-shot" id="speech-media" data-gesture="welcome"
+            aria-controls="gesture-player" aria-pressed="false" data-command="Welcome everyone like a host.">
+            <img src="assets/gesture-welcome.webp" loading="lazy" width="1234" height="1080" alt="Both arms lift and spread apart with open hands.">
+            <span class="shot-label"><strong>Welcome</strong><time datetime="PT52.33S">00:52</time></span>
+          </button>
+          <button type="button" class="gesture-shot" id="shrug-media" data-gesture="shrug"
+            aria-controls="gesture-player" aria-pressed="false" data-command="Give me a shrug.">
+            <img src="assets/gesture-shrug.webp" loading="lazy" width="1234" height="1080" alt="The robot spreads its arms and turns its palms outward.">
+            <span class="shot-label"><strong>Shrug</strong><time datetime="PT65.3S">01:05</time></span>
+          </button>
+        </div>
+        <figure class="gesture-player" id="gesture-player">
+          <figcaption>
+            <span class="gesture-command" aria-live="polite">“Let’s take a photo together.”</span>
+            <a class="gesture-original" href="assets/gesture-peace.webp" target="_blank" rel="noopener">View full-size frame</a>
+          </figcaption>
+          <video controls playsinline preload="none" width="2534" height="1080"
+            src="assets/gesture-peace.mp4" poster="assets/gesture-peace-pair.webp"
+            aria-label="Peace signs · Mantis control screen and robot footage in sync"></video>
+          <p class="gesture-message" role="status"></p>
+        </figure>
+      </section>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="shell footer-inner"><span>Yijing Zhou · Mantis Dual-Arm Notebook</span><a href="#top">Back to top</a></div>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f8f0e1">
+  <meta name="description" content="周宜静的国匠实习手记。以两轮自平衡机器人实现犬类情绪的端侧视觉识别。">
+  <title>国匠实习手记 · 周宜静</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="site.js" defer></script>
+  <script src="../tower-return.js" defer></script>
+</head>
+<body id="top">
+  <a class="skip" href="#main" data-en="Skip to content">跳到正文</a>
+  <header class="masthead">
+    <div class="wrap nav-row">
+      <a class="signature" href="#top"><span class="mark" aria-hidden="true">宜</span><span>Yijing Zhou</span><i></i><span class="site-name" data-en="Internship notebook">实习手记</span></a>
+      <nav aria-label="章节" data-en-label="Sections">
+        <a href="#work" data-en="My work">我的工作</a>
+        <a href="#system" data-en="System">系统设计</a>
+        <a href="#results" data-en="Experiments">实验结果</a>
+      </nav>
+      <div class="language" role="group" aria-label="页面语言" data-en-label="Language">
+        <button type="button" data-locale="zh" lang="zh-CN" aria-pressed="true">中文</button><button type="button" data-locale="en" lang="en" aria-pressed="false">EN</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="cover" aria-labelledby="cover-title">
+      <div class="wrap hero">
+        <div class="hero-copy">
+          <p class="eyebrow patch" data-en="Guojiang · R&D internship">国匠 · 研发实习</p>
+          <h1 id="cover-title"><span data-en="A robot that balances">两轮站得稳，</span><em data-en="and reads canine expressions">也能识别犬类表情</em></h1>
+          <p class="project-name" data-en="Canine emotion recognition on a two-wheel robot">智宠情衡 · 犬类情绪识别自平衡机器人</p>
+          <p class="lead" data-en="A camera on a two-wheel robot captures canine expressions as it moves. I worked on connecting on-device vision to a chassis that could stay balanced, avoid obstacles and follow a moving target.">把摄像头装上两轮小车，让它在移动中观察狗狗的表情。我的工作是把端侧视觉与运动控制接起来，让小车站得稳，也能避障和跟随目标。</p>
+          <p class="byline"><strong data-en="Yijing Zhou">周宜静</strong><span data-en="March–May 2025">2025 年 3–5 月</span></p>
+          <div class="actions">
+            <a class="button primary" href="#system" data-en="Explore the system">拆解系统</a>
+            <a class="button quiet" href="#results" data-en="View experiments">查看实验</a>
+          </div>
+        </div>
+        <figure class="cover-photo">
+          <div class="photo-mat"><img src="assets/prototype.webp" alt="蓝色两轮自平衡机器人原型" data-en-alt="The blue two-wheel self-balancing prototype" width="325" height="284" fetchpriority="high"></div>
+          <figcaption><strong data-en="Two-wheel prototype">两轮自平衡原型</strong><span data-en="Motion test footage">运动测试画面</span></figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <div class="bench-bar"><div class="wrap bench-grid">
+      <div><small data-en="Edge inference">端侧视觉</small><strong>Raspberry Pi 4B</strong></div>
+      <div><small data-en="Chassis control">底盘控制</small><strong>STM32F4</strong></div>
+      <div><small data-en="Visual backbone">视觉骨干网络</small><strong>ResNet-18</strong></div>
+      <div><small data-en="System integration">系统集成</small><strong>ROS · UART</strong></div>
+    </div></div>
+
+    <section class="chapter wrap" id="work" aria-labelledby="work-title">
+      <div class="section-intro">
+        <p class="eyebrow" data-en="My work">我的工作</p>
+        <h2 id="work-title" data-en="From camera frames to wheel motion">从相机画面到车轮响应</h2>
+        <p data-en="The camera and motor controller run on separate boards. My internship centered on bringing these paths together and validating the resulting mobile observation prototype.">摄像头与电机控制由两块板卡分工。我在国匠实习期间做的，是把视觉推理、通信和底盘控制接成闭环，形成可移动的观察原型。</p>
+      </div>
+      <div class="contributions">
+        <article><p class="ledger-tag" data-en="Integration">系统集成</p><h3 data-en="Connect both controllers">让上下位机协同</h3><p data-en="Built a multithreaded ROS framework and set up bidirectional serial communication for motion commands and sensor feedback.">搭建 ROS 多线程框架，建立树莓派与 STM32F4 的双向串口通信，交换运动指令和传感器反馈。</p></article>
+        <article><p class="ledger-tag" data-en="Motion control">运动控制</p><h3 data-en="Keep the chassis upright">让两轮底盘站稳</h3><p data-en="Tuned cascaded PID with MPU6050 attitude feedback and integrated ultrasonic sensing for obstacle avoidance and a visual pipeline for target following.">利用 MPU6050 姿态反馈调校串级 PID，接入超声波测距实现避障，并集成视觉目标跟随。</p></article>
+        <article><p class="ledger-tag" data-en="Edge vision">端侧视觉</p><h3 data-en="Distinguish similar expressions">分开相近的表情特征</h3><p data-en="Deployed ResNet-18 on the Raspberry Pi and helped improve feature discrimination with contrastive learning and semantic supervision.">在树莓派部署 ResNet-18，参与引入对比学习和语义监督，改善相近表情类别的特征区分。</p></article>
+      </div>
+    </section>
+
+    <section class="system chapter" id="system" aria-labelledby="system-title">
+      <div class="wrap">
+        <div class="section-intro">
+          <p class="eyebrow" data-en="System design">系统设计</p>
+          <h2 id="system-title" data-en="Two boards, one feedback loop">两块板卡，一个闭环</h2>
+          <p data-en="Select a stage to see where perception, communication and motor control happen.">点击任一环节，查看图像、指令和传感器数据如何在系统里流动。</p>
+        </div>
+        <div class="schematic" data-switcher>
+          <div class="stages" role="group" aria-label="系统环节" data-en-label="System stages">
+            <button type="button" class="stage green" data-select="edge" aria-controls="edge" aria-pressed="true"><strong>Raspberry Pi 4B</strong><span data-en="Camera and inference">相机与端侧推理</span></button>
+            <span class="signal" aria-hidden="true">⇄</span>
+            <button type="button" class="stage cream" data-select="link" aria-controls="link" aria-pressed="false"><strong>ROS · UART</strong><span data-en="Bidirectional data">双向数据传输</span></button>
+            <span class="signal" aria-hidden="true">⇄</span>
+            <button type="button" class="stage rust" data-select="chassis" aria-controls="chassis" aria-pressed="false"><strong>STM32F4</strong><span data-en="Sensors and wheels">传感器与车轮</span></button>
+          </div>
+          <div class="system-details">
+            <article id="edge" data-panel><h3 data-en="Recognition runs on the Raspberry Pi">树莓派在本地完成识别</h3><p data-en="Camera frames pass through ResNet-18. During training, contrastive learning brings same-class features closer and separates different classes, while semantic supervision aligns visual features with text labels. The classifier can then run locally on the robot.">相机画面送入 ResNet-18。训练时，对比学习拉近同类特征、分开异类特征，语义监督再用类别文本约束视觉表征。训练完成后，分类模型在小车上本地推理。</p></article>
+            <article id="link" data-panel><h3 data-en="Commands go down, sensor data comes back">运动指令下发，传感数据回传</h3><p data-en="The Raspberry Pi and STM32 exchange data over UART. The edge board sends motion commands, while the chassis reports attitude and ultrasonic measurements. The ROS framework organizes higher-level tasks.">树莓派与 STM32 通过 UART 双向通信。上位机下发运动指令，底盘回传姿态与超声波测距，ROS 框架负责组织上层任务。</p></article>
+            <article id="chassis" data-panel><h3 data-en="The chassis closes the balance loop">底盘在本地闭合平衡回路</h3><p data-en="The MPU6050 provides gyroscope and accelerometer measurements for estimating tilt. Cascaded PID drives the wheels to correct the posture, while the ultrasonic sensor flags nearby obstacles.">MPU6050 提供陀螺仪与加速度计读数，用于估计倾角。串级 PID 驱动电机纠正车身姿态，超声波传感器负责检测近距离障碍。</p></article>
+          </div>
+        </div>
+        <details class="method-print">
+          <summary data-en="Open the original system and training diagrams">展开原始系统图与训练方法图</summary>
+          <figure><a href="assets/architecture.webp" target="_blank" rel="noopener"><img src="assets/architecture.webp" alt="相机、树莓派与 STM32 底盘的系统框图" data-en-alt="System diagram connecting the camera, Raspberry Pi and STM32 chassis" loading="lazy"></a><figcaption data-en="System overview, supplied manuscript, Figure 1">系统框架 · 论文稿图 1</figcaption></figure>
+          <figure><a href="assets/training.webp" target="_blank" rel="noopener"><img src="assets/training.webp" alt="训练框架，包含 ResNet-18、特征对比学习与语义监督" data-en-alt="Training pipeline with ResNet-18, contrastive learning and semantic supervision" loading="lazy"></a><figcaption data-en="Training framework, supplied manuscript, Figure 2">训练框架 · 论文稿图 2</figcaption></figure>
+        </details>
+      </div>
+    </section>
+
+    <section class="chapter wrap" id="results" aria-labelledby="results-title">
+      <div class="section-intro">
+        <p class="eyebrow" data-en="Experiments">实验结果</p>
+        <h2 id="results-title" data-en="First it balances, then it responds">先验证站得稳，再验证看得准</h2>
+        <p data-en="The team tested basic motion, visual–motor coordination and canine expression recognition in three stages.">团队分三层验证原型，从基础运动、视觉与底盘协同，到犬类表情识别。</p>
+      </div>
+      <div class="experiments" data-switcher>
+        <div class="switches" role="group" aria-label="实验场景" data-en-label="Experiment stages">
+          <button type="button" data-select="balance" aria-controls="balance" aria-pressed="true" data-en="Balance and motion">平衡与运动</button>
+          <button type="button" data-select="tracking" aria-controls="tracking" aria-pressed="false" data-en="Visual coordination">视觉与运动协同</button>
+          <button type="button" data-select="deployment" aria-controls="deployment" aria-pressed="false" data-en="Recognition demo">表情识别演示</button>
+        </div>
+        <div class="experiment-panels">
+          <article class="experiment" id="balance" data-panel>
+            <figure class="evidence"><a href="assets/balance.webp" target="_blank" rel="noopener"><img src="assets/balance.webp" width="2329" height="284" alt="两轮机器人进行基础运动测试的一系列画面" data-en-alt="A sequence of frames from the two-wheel robot's basic motion tests"></a><figcaption data-en="Basic motion test · Manuscript Figure 5">基础运动测试 · 论文稿图 5</figcaption></figure>
+            <div><h3 data-en="Stabilize the chassis">小车能否在扰动后站稳？</h3><p data-en="Tests covered upright balance, straight driving, turning and recovery. In the lateral-disturbance test, the manuscript reports that the robot regained balance within 1.5 seconds under applied forces of 1–3 N.">原型完成了直立、直行、转向和抗扰恢复测试。稿件记录，在施加 1–3 N 的侧向扰动时，小车在 1.5 秒内恢复平衡。</p></div>
+          </article>
+          <article class="experiment" id="tracking" data-panel>
+            <figure class="evidence"><a href="assets/tracking.webp" target="_blank" rel="noopener"><img src="assets/tracking.webp" width="1167" height="433" alt="两轮机器人跟随手掌移动的实验画面" data-en-alt="Test frames of the two-wheel robot following a moving hand" loading="lazy"></a><figcaption data-en="Visual coordination test · Manuscript Figure 6">视觉与运动协同 · 论文稿图 6</figcaption></figure>
+            <div><h3 data-en="Turn visual input into motion">看到目标后，小车能否跟上？</h3><p data-en="In the target-following test, the Raspberry Pi tracked a moving hand and sent commands to the STM32. The manuscript reports a 2.2 cm mean position error for target speeds up to 0.25 m/s.">在目标跟随实验里，树莓派检测移动的手掌，再向 STM32 发送底盘指令。稿件记录，当目标速度不超过 0.25 m/s 时，平均位置误差为 2.2 cm。</p></div>
+          </article>
+          <article class="experiment deployment" id="deployment" data-panel>
+            <div><h3 data-en="How does an expression trigger motion?">识别结果如何触发动作？</h3><p data-en="In this demonstration, the robot reads dog images shown on a phone and executes the motion assigned to each label. Choose an expression to see the recorded response.">小车读取手机屏幕上的犬类图片，并执行该表情类别对应的动作。切换样本，可以查看相应的实拍序列。</p></div>
+            <div class="mode-board" data-switcher>
+              <div class="mode-picker" role="group" aria-label="表情演示样本" data-en-label="Expression examples">
+                <button type="button" data-select="happy" aria-controls="happy" aria-pressed="true"><img src="assets/dog-happy.webp" alt="" loading="lazy"><span><strong data-en="Happy">开心</strong><small data-en="Move forward">前进</small></span></button>
+                <button type="button" data-select="sad" aria-controls="sad" aria-pressed="false"><img src="assets/dog-sad.webp" alt="" loading="lazy"><span><strong data-en="Sad">难过</strong><small data-en="Turn left">左转</small></span></button>
+                <button type="button" data-select="angry" aria-controls="angry" aria-pressed="false"><img src="assets/dog-angry.webp" alt="" loading="lazy"><span><strong data-en="Angry">生气</strong><small data-en="Back away">后退</small></span></button>
+                <button type="button" data-select="relaxed" aria-controls="relaxed" aria-pressed="false"><img src="assets/dog-relaxed.webp" alt="" loading="lazy"><span><strong data-en="Relaxed">放松</strong><small data-en="Turn right">右转</small></span></button>
+              </div>
+              <figure class="evidence" id="happy" data-panel><a href="assets/mode-happy.webp" target="_blank" rel="noopener"><img src="assets/mode-happy.webp" alt="开心样本，识别后小车前进的三帧画面" data-en-alt="Happy expression followed by three frames of the robot moving forward" loading="lazy"></a></figure>
+              <figure class="evidence" id="sad" data-panel><a href="assets/mode-sad.webp" target="_blank" rel="noopener"><img src="assets/mode-sad.webp" alt="难过样本，识别后小车左转的三帧画面" data-en-alt="Sad expression followed by three frames of the robot turning left" loading="lazy"></a></figure>
+              <figure class="evidence" id="angry" data-panel><a href="assets/mode-angry.webp" target="_blank" rel="noopener"><img src="assets/mode-angry.webp" alt="生气样本，识别后小车后退的三帧画面" data-en-alt="Angry expression followed by three frames of the robot backing away" loading="lazy"></a></figure>
+              <figure class="evidence" id="relaxed" data-panel><a href="assets/mode-relaxed.webp" target="_blank" rel="noopener"><img src="assets/mode-relaxed.webp" alt="放松样本，识别后小车右转的三帧画面" data-en-alt="Relaxed expression followed by three frames of the robot turning right" loading="lazy"></a></figure>
+              <p class="source-note"><a href="assets/deployment.webp" target="_blank" rel="noopener" data-en="View the full sequence in manuscript Figure 7">查看论文稿图 7 的完整序列</a></p>
+            </div>
+          </article>
+        </div>
+      </div>
+
+      <div class="comparison">
+        <div class="comparison-copy"><h3 data-en="Accuracy in both settings">两种环境下的准确率</h3><p data-en="Compared with the ResNet-18 baseline, the full method improved accuracy by 5.84 percentage points on the test set and 10.34 points in the manuscript’s real-world evaluation.">相较于 ResNet-18 基线，完整方法在测试集提高了 5.84 个百分点，在稿件报告的实景评估中提高了 10.34 个百分点。</p></div>
+        <table>
+          <caption class="visually-hidden" data-en="Accuracy comparison from Table 1 of the manuscript">论文稿表 1 的识别准确率对比</caption>
+          <thead><tr><th scope="col" data-en="Method">方法</th><th scope="col" data-en="Test set">测试集</th><th scope="col" data-en="Real-world evaluation">实景评估</th></tr></thead>
+          <tbody><tr><th scope="row">ResNet-18</th><td>81.28%</td><td>73.45%</td></tr><tr><th scope="row" data-en="Full method">完整方法</th><td>87.12%</td><td>83.79%</td></tr></tbody>
+        </table>
+        <p class="source-note" data-en="Source: supplied manuscript, Table 1. Motion blur, heavy occlusion and multiple dogs were identified as limitations.">数据来源为项目论文稿表 1。稿件列出的识别限制包括运动模糊、严重遮挡和多犬同框。</p>
+      </div>
+    </section>
+
+    <section class="archive" id="paper" aria-labelledby="paper-title">
+      <div class="wrap archive-row">
+        <div><p class="eyebrow" data-en="Project manuscript">项目论文稿</p><h2 id="paper-title" lang="en">A Mobile Robot System for Real-Time Canine Emotion Recognition Using Visual-Based Deep Learning with Contrastive Learning</h2></div>
+        <div><p data-en="I am a co-author of this work. The supplied manuscript is dated November 25, 2025 and marked as submitted to Sensors.">我是这项研究的合著者。所附稿件日期为 2025 年 11 月 25 日，标注为已向 <i lang="en">Sensors</i> 投稿。</p><p class="source-note" data-en="Project information comes from the internship deck, CV, project presentation and manuscript.">项目资料来自实习演示稿、个人简历、平衡车创新点汇报与论文稿。</p></div>
+      </div>
+    </section>
+  </main>
+  <footer><div class="wrap footer-row"><span>Yijing Zhou <i>·</i> <span data-en="Internship notebook">实习手记</span></span><a href="#top" data-en="Back to top">回到页首</a></div></footer>
+</body>
+</html>

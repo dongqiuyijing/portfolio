@@ -1,0 +1,352 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f2e8">
+  <meta name="description" content="周宜静的 Mantis 双臂工程手记。从侧装双臂、六面检测和交接，到主动视觉搜索与短期空间记忆。">
+  <title>Mantis 双臂工程手记 · 周宜静</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="site.js" defer></script>
+  <script src="../tower-return.js" defer></script>
+</head>
+<body id="top">
+  <a class="skip-link" href="#content">跳到正文</a>
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="brand" href="#top" aria-label="Mantis 双臂工程手记首页">
+        <svg width="30" height="30" viewBox="0 0 30 30" fill="none" aria-hidden="true">
+          <rect x="1" y="1" width="28" height="28" rx="7" stroke="currentColor"/>
+          <path d="M7 21v-9l5 4 3-7 3 7 5-4v9" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span>Mantis <span class="brand-detail">/</span> 双臂工程手记</span>
+      </a>
+      <nav class="site-nav" aria-label="章节">
+        <a href="#journal">工程手记</a>
+        <a href="#handover">检测与交接</a>
+        <a href="#orchestration">动作编排</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="shell" id="content">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <p class="eyebrow">周宜静的双臂工程手记</p>
+        <h1 id="hero-title">从搭起两条机械臂，<em>到让它们根据反馈决定下一步。</em></h1>
+        <p class="hero-deck">我从侧装基座、坐标系和 TCP 做起，把视觉定位、六面检测和双臂交接串成一套流程，再让观察结果参与下一步动作的选择。</p>
+        <div class="hero-actions"><a class="button" href="#journal">从工程手记读起</a><a href="#orchestration">看 Agentic 实拍</a></div>
+        <p class="hero-meta"><span class="status-dot" aria-hidden="true"></span>项目进行中 <span aria-hidden="true">·</span> 法奥 FR3 × 2</p>
+      </div>
+      <figure class="hero-figure">
+        <img class="hero-image" src="assets/o6-cover.webp" width="1400" height="788" fetchpriority="high" alt="两条侧装的 FR3 机械臂在环形灯下伸出 O6 灵巧手，在工位中央交接金属零件。">
+        <span class="hero-tag">真机实拍 · 00:38</span>
+        <figcaption><span>双 O6 交接</span><span>同一件工件，两只手</span></figcaption>
+      </figure>
+    </section>
+
+    <section class="section" id="journal" aria-labelledby="journal-title">
+      <header class="section-heading">
+        <p class="eyebrow">工程手记</p>
+        <h2 id="journal-title">怎样把一个零件的六个面都拍清楚？</h2>
+        <p class="section-lede">夹爪会挡住一部分表面。我让一条臂先展示三面，换手后再拍另外三面。这个过程中，焦点、交接时机和两条臂走过的路径都要随工件的位置一起考虑。</p>
+        <nav class="journal-nav" aria-label="工程手记主题">
+          <a href="#autofocus">自动对焦</a>
+          <a href="#coordination">双臂交接</a>
+          <a href="#planning">运动规划与轨迹优化</a>
+          <a href="#vision">视觉三维定位</a>
+          <a href="#frames">坐标统一与 TCP</a>
+        </nav>
+      </header>
+      <div class="journal-list">
+        <article class="journal-entry" id="autofocus" aria-labelledby="focus-title">
+          <div class="journal-copy">
+            <h3 id="focus-title">自动对焦</h3>
+            <p>机械臂每次都能回到预设检测位，可夹持深度稍有变化，待检表面就可能偏离焦平面。我让机械臂带着零件沿光轴移动，用图像清晰度找回焦点。</p>
+            <h4>光轴模型建立</h4>
+            <p>海康工业相机倾斜安装，沿世界坐标的竖直方向移动零件，会让它在画面里横向漂移。我把光轴在世界坐标系里的单位方向记为 <var>d</var>。从初始位置 <var>p₀</var> 出发，保持末端姿态不变，按 <span class="axis-formula">p(s) = p₀ + s · d</span> 扫描。这样只需沿光轴搜索一个位移量 <var>s</var>。</p>
+            <h4>如何评价清晰度</h4>
+            <p>第一、第二面用中心点提示 SAM 2.1 分割零件。第三面中间有孔，中心点容易选中孔内区域，我就把正点放在零件表面、负点放在孔内。随后用 DeAOT 逐帧跟踪零件。为减少夹爪和背景的干扰，我只在掩膜内用 Tenengrad 计算平均梯度能量。零件表面的边缘越清晰，评分通常越高。</p>
+            <h4>时间同步问题</h4>
+            <p>调试时，TCP 位姿反馈约为 100 Hz，清晰度评分每秒更新约 10 次。等分数算出来，机械臂已经往前走了。我按时间戳把每帧图像和拍摄时的实测位姿配对，得到清晰度随光轴位移变化的曲线。经过粗搜和精搜找到有效峰值后，我让机械臂回到对应位置，停稳后再复测。</p>
+          </div>
+          <div class="journal-figures">
+            <figure class="journal-visual">
+              <div class="vision-compare" role="img" aria-label="第三面自动对焦的 SAM 2.1 分割提示示意。单个中心点落在孔内。使用正负点时，正点在零件表面，负点在孔内。">
+                <div class="vision-cell">
+                  <div class="vision-target"><div class="vision-part"></div><span class="vision-point point-center" aria-hidden="true">+</span></div>
+                  <span>中心点落进孔里</span>
+                </div>
+                <div class="vision-cell">
+                  <div class="vision-target"><div class="vision-part"></div><span class="vision-point point-positive" aria-hidden="true">+</span><span class="vision-point point-negative" aria-hidden="true">−</span></div>
+                  <span>表面正点 · 孔内负点</span>
+                </div>
+              </div>
+              <figcaption>第三面自动对焦 · SAM 2.1 正点与负点示意</figcaption>
+            </figure>
+            <figure class="journal-visual timing-example">
+              <figcaption>采样时间错开，焦点会偏多少？</figcaption>
+              <p>假设机械臂沿光轴以 5 mm/s 匀速扫描。</p>
+              <div class="timing-value">
+                <label for="focus-delay">时间差</label>
+                <output for="focus-delay" id="delay-value">100 ms</output>
+              </div>
+              <input id="focus-delay" type="range" min="0" max="200" step="10" value="100" aria-valuetext="100 毫秒">
+              <div class="timing-value">
+                <span>对应的位置偏差</span>
+                <output for="focus-delay" id="distance-error">0.50 mm</output>
+              </div>
+              <p class="example-source">计算示例 · 位置偏差等于扫描速度乘以时间差</p>
+            </figure>
+          </div>
+        </article>
+
+        <article class="journal-entry" id="coordination" aria-labelledby="coordination-title">
+          <div class="journal-copy">
+            <h3 id="coordination-title">双臂交接</h3>
+            <h4>空间协调</h4>
+            <p>两只夹爪要从不同方向接触同一个零件，还要给彼此留出进退空间。我先在世界坐标系里确定工件的交接位姿，再根据各自的夹持位置和朝向，分别算出两条臂的 TCP 目标，检查接近和撤离途中是否会碰撞。</p>
+            <h4>执行时序</h4>
+            <p>调试时，ROS 2 Action 已经返回轨迹执行成功，夹爪指令却被硬件拒绝。我把实际关节反馈加进动作切换条件。交出臂到位并保持，接收臂靠近、闭合，确认接管后，交出臂才松开并撤离。等待超时就中止后续动作。</p>
+            <a class="journal-replay" href="#handover">对照夹爪和灵巧手的交接实拍</a>
+          </div>
+          <figure class="journal-visual">
+            <img src="assets/gripper-cover.webp" loading="lazy" width="1280" height="720" alt="两台侧装 FR3 的夹爪在环形灯下从两侧靠近同一件金属零件。">
+            <figcaption>夹爪交接实拍 · 约 21 秒。接收端靠近时，交出端仍在保持工件。</figcaption>
+          </figure>
+        </article>
+
+        <article class="journal-entry" id="planning" aria-labelledby="planning-title">
+          <div class="journal-copy">
+            <h3 id="planning-title">多约束条件下的机械臂运动规划与轨迹优化</h3>
+            <p>换一个检测面，有时只需要转动手腕，底座和肩部却跟着大幅绕行。我把问题拆成两步，先检查目标关节构型，再看通往它的整条路径。</p>
+            <h4>筛选逆解，减少绕行</h4>
+            <p>我先从当前关节状态出发，再换用不同初值，让 KDL 求出多组逆解。剔除重复、越限、位姿不符和碰撞的候选后，对各关节的转动量加权。换面时提高底座和肩部关节的权重，让可行的腕部转动优先。</p>
+            <h4>验证相邻动作，复用可行轨迹</h4>
+            <p>我用 MoveIt 2 和 OMPL 的 RRTConnect 搜索路径，把夹持的零件作为附着物，沿途检查自碰撞以及与另一条臂、桌面和立柱的干涉。对固定工位，我复用已验证的轨迹段，减少重复规划带来的路径变化。</p>
+          </div>
+          <figure class="journal-visual plan-figure">
+            <table class="view-matrix">
+              <caption>三个检测位之间的换面验证</caption>
+              <thead>
+                <tr><th scope="col">起点 / 终点</th><th scope="col">第一面</th><th scope="col">第二面</th><th scope="col">第三面</th></tr>
+              </thead>
+              <tbody>
+                <tr><th scope="row">第一面</th><td>—</td><td>可达</td><td>可达</td></tr>
+                <tr><th scope="row">第二面</th><td>可达</td><td>—</td><td>可达</td></tr>
+                <tr><th scope="row">第三面</th><td>可达</td><td>可达</td><td>—</td></tr>
+              </tbody>
+            </table>
+            <figcaption>单臂规划验证 · 行是起点，列是终点。三个检测位两两往返，共检查六个方向。</figcaption>
+          </figure>
+        </article>
+
+        <article class="journal-entry" id="vision" aria-labelledby="vision-title">
+          <div class="journal-copy">
+            <h3 id="vision-title">小型异形金属零件的视觉三维定位</h3>
+            <p>金属表面会反光，边界框里还可能包含桌面和孔洞。抓取前，我需要从图像中找出属于工件的像素，再确定它们在机械臂坐标系中的位置。</p>
+            <h4>从二维框到像素级掩膜</h4>
+            <p>我用 Qwen 识别目标零件的二维边界框，再用 SAM 3 在框内分割出像素级掩膜。没有得到可用目标时，系统会调用 VLX 服务。</p>
+            <h4>从深度图到抓取位置</h4>
+            <p>我对齐腕部 D405 的彩色图与深度图，提取掩膜内的有效深度，用相机内参将像素反投影到三维空间。结合手眼标定结果和拍照时的机械臂位姿，就能把目标换算到执行臂的基座坐标系，供抓取位姿规划使用。</p>
+          </div>
+          <figure class="journal-visual location-figure">
+            <figcaption>一个目标点经过的三套坐标</figcaption>
+            <dl class="location-steps">
+              <div><dt>图像像素</dt><dd>掩膜内的像素位置 <code>(u, v)</code> 和对应深度 <code>Z</code></dd></div>
+              <div><dt>相机坐标</dt><dd>用焦距和主点反投影，得到三维点 <code>(X, Y, Z)</code></dd></div>
+              <div><dt>基座坐标</dt><dd>用相机到末端的标定关系，以及采图时末端到基座的变换，得到目标位置。</dd></div>
+            </dl>
+          </figure>
+        </article>
+
+        <article class="journal-entry" id="frames" aria-labelledby="frames-title">
+          <div class="journal-copy">
+            <h3 id="frames-title">侧装双臂坐标统一与 TCP 精度问题</h3>
+            <p>两台 FR3 分别侧装在立柱两边，基座的原点和朝向都不同。我把两个基座接到同一棵 ROS 2 TF 树上，以 <code>world</code> 为共同参考，再分别标定每个末端工具的夹持中心，也就是工具中心点（TCP）。</p>
+            <h4 id="tcp">一次稳定的 39 mm 偏差</h4>
+            <p>仿真预抓取时，轨迹执行成功，TF 复测的末端却总比目标高约 39 mm。我对照两套机器人描述，发现同一个 <code>gripper_tcp</code> 在 MoveIt 中沿工具轴偏移 150 mm，在 Gazebo 使用的模型中偏移 111 mm。两者恰好相差 39 mm。</p>
+            <p>我把规划和仿真中的工具参考点统一到同一处，让逆解计算和到位检查使用同一套几何定义。</p>
+          </div>
+          <div class="journal-figures">
+            <figure class="journal-visual frame-figure">
+              <svg class="frame-diagram" viewBox="0 0 460 176" role="img" aria-labelledby="frame-diagram-title frame-diagram-desc">
+                <title id="frame-diagram-title">双侧装机械臂的 TF 关系</title>
+                <desc id="frame-diagram-desc">同一个 world 坐标系分别连到左臂基座和右臂基座。两臂各自经过法兰，连接各自的 TCP。</desc>
+                <g fill="none" stroke="currentColor" stroke-width="1.4">
+                  <path d="M230 47v15m-114 18V62h228v18M116 111v17m228-17v17"/>
+                  <rect x="181" y="14" width="98" height="33" rx="4" class="diagram-accent"/>
+                  <rect x="36" y="80" width="160" height="31" rx="4"/>
+                  <rect x="264" y="80" width="160" height="31" rx="4"/>
+                  <rect x="55" y="128" width="122" height="31" rx="4" stroke-dasharray="3 3"/>
+                  <rect x="283" y="128" width="122" height="31" rx="4" stroke-dasharray="3 3"/>
+                </g>
+                <g fill="currentColor" text-anchor="middle" dominant-baseline="middle" font-size="15">
+                  <text x="230" y="32" class="diagram-accent">world</text>
+                  <text x="116" y="96">左臂基座</text>
+                  <text x="344" y="96">右臂基座</text>
+                  <text x="116" y="144">法兰 → TCP</text>
+                  <text x="344" y="144">法兰 → TCP</text>
+                </g>
+              </svg>
+              <figcaption>TF 关系示意</figcaption>
+            </figure>
+            <figure class="journal-visual">
+              <div class="tcp-diagram" role="img" aria-label="夹爪工具模型的 TCP 偏置对照。MoveIt 150 毫米，Gazebo 111 毫米，两者相差 39 毫米。">
+                <div class="tcp-row"><span>MoveIt</span><div class="tcp-bar tcp-long"></div><strong>150 mm</strong></div>
+                <div class="tcp-row"><span>Gazebo</span><div class="tcp-bar tcp-short"></div><strong>111 mm</strong></div>
+                <p class="tcp-delta">偏置差 <strong>39 mm</strong></p>
+              </div>
+              <figcaption>同一次仿真中的两套夹爪模型</figcaption>
+            </figure>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="section" id="handover" aria-labelledby="handover-title">
+      <header class="section-heading">
+        <p class="eyebrow">六面检测与双臂交接</p>
+        <h2 id="handover-title">一件零件，两条臂接力。</h2>
+        <p class="section-lede">一条臂定位并抓取零件，将前三面送到检测工位。交接后，另一条臂展示剩余三面，再按检测结果分拣。回放聚焦两条臂怎样把工件稳稳交给对方。</p>
+      </header>
+      <div class="replay-layout">
+        <figure class="video-panel" id="handover-panel" role="tabpanel" aria-labelledby="o6-tab">
+          <video id="handover-video" controls playsinline preload="metadata" poster="assets/o6-cover.webp" aria-label="灵巧手交接真机录像">
+            <source src="assets/o6-handover.mp4" type="video/mp4">
+            <a href="assets/o6-handover.mp4">打开灵巧手交接视频</a>
+          </video>
+          <figcaption class="media-caption"><span id="media-label">O6 灵巧手 · 正面视角</span><span id="media-length">原速实拍 · 1:10</span></figcaption>
+        </figure>
+        <div class="replay-guide">
+          <div class="tabs" role="tablist" aria-label="选择末端工具">
+            <button class="tab" id="gripper-tab" type="button" role="tab" aria-selected="false" aria-controls="handover-panel" tabindex="-1" data-replay="gripper">夹爪交接</button>
+            <button class="tab" id="o6-tab" type="button" role="tab" aria-selected="true" aria-controls="handover-panel" data-replay="o6">灵巧手交接</button>
+          </div>
+          <p class="replay-desc" id="replay-description">从正面看两只 O6 对准工件。接收手夹住后，交出的一侧张开手指并拉开距离。</p>
+          <ul class="chapter-list" aria-label="跳转到视频片段" id="chapters">
+            <li><button class="chapter" type="button" data-time="35"><span>两只手来到工位中央</span><time datetime="PT35S">00:35</time></button></li>
+            <li><button class="chapter" type="button" data-time="38"><span>接收手夹住工件</span><time datetime="PT38S">00:38</time></button></li>
+            <li><button class="chapter" type="button" data-time="42"><span>交出手松开并撤离</span><time datetime="PT42S">00:42</time></button></li>
+          </ul>
+          <p class="video-status" id="video-status" role="status"></p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section agent-section" id="orchestration" aria-labelledby="agent-title">
+      <header class="section-heading">
+        <p class="eyebrow">正在做的 Agentic 编排</p>
+        <h2 id="agent-title">看完一处，再决定下一步。</h2>
+        <p class="section-lede">我把观察、抓取和交接封装成可调用动作，再把执行状态和观察结果接回任务编排。下面两段实拍展示系统怎样根据新反馈换视角，以及怎样利用前一次观察保存的信息完成后续动作。</p>
+      </header>
+      <div class="agent-wrap">
+        <ol class="agent-flow" aria-label="自然语言动作编排的接口示意">
+          <li><h3>指令</h3><p>千问把自然语言转成候选步骤。步骤可以使用新的观察结果，也可以复用已有记录。</p></li>
+          <li><h3>动作</h3><p>程序校验步骤，再调用手势或机械臂接口。臂的轨迹由 MoveIt 2 规划，经 ROS 2 执行。</p></li>
+          <li><h3>执行反馈</h3><p>接回动作完成或失败的状态，为上层继续执行、等待或重试提供依据。</p></li>
+        </ol>
+      </div>
+
+      <div class="agent-demos">
+        <article class="task-demo" id="feedback-demo" aria-labelledby="feedback-demo-title" data-compare>
+          <header class="demo-heading">
+            <p class="eyebrow">ReAct 式动作循环 · 真机演示</p>
+            <h3 id="feedback-demo-title">第一眼没找到，就换个角度。</h3>
+            <p>收到「指出桌子上的橙色物品」后，机械臂先到观测位拍照。第一站没看到目标，Agent 根据这个结果改去桌面左侧补看。确认是橙汁盒后，右手食指指向目标。</p>
+          </header>
+          <div class="compare-toolbar">
+            <button class="compare-play" type="button" data-pair-play>同时播放</button>
+            <div class="compare-progress">
+              <input type="range" id="search-progress" min="0" max="14.07" step="0.01" value="0" data-pair-progress aria-label="GUI 与真机共用进度">
+              <output for="search-progress" data-pair-time>00:00 / 00:14</output>
+            </div>
+            <div class="compare-chapters" role="group" aria-label="橙色物品搜索的对照节点" data-chapter-list></div>
+          </div>
+          <div class="compare-media">
+            <figure class="compare-view">
+              <figcaption>任务界面 <span>GUI 录屏</span></figcaption>
+              <video muted playsinline preload="metadata" poster="assets/search-gui-cropped.webp" data-view="gui" aria-label="寻找橙色物品的 GUI 对照录像"><source src="assets/search-gui-cropped.mp4" type="video/mp4"></video>
+            </figure>
+            <figure class="compare-view">
+              <figcaption>现场动作 <span>真机录像</span></figcaption>
+              <video playsinline preload="metadata" poster="assets/search-robot-cropped.webp" data-view="robot" aria-label="寻找橙色物品的机械臂真机录像"><source src="assets/search-robot-cropped.mp4" type="video/mp4"></video>
+            </figure>
+          </div>
+          <p class="compare-note" data-pair-status aria-live="polite">两路共用播放按钮和进度条。选择任务节点，两路会一起跳转。</p>
+        </article>
+
+        <article class="task-demo" id="memory-demo" aria-labelledby="memory-demo-title" data-compare>
+          <header class="demo-heading">
+            <p class="eyebrow">短期空间记忆 · 真机演示</p>
+            <h3 id="memory-demo-title">先盘点，再用记住的位置行动。</h3>
+            <p>盘点时，Mantis 保存绿色包装和灰色圆筒的三维位置。随后执行灰色圆筒的抓取和交接步骤。片尾，我确认绿色包装没有移动，机械臂直接复用刚才的盘点位置，省去重复拍照并指向它。位置记录的复用时限为 10 分钟。</p>
+          </header>
+          <div class="compare-toolbar">
+            <button class="compare-play" type="button" data-pair-play>同时播放</button>
+            <div class="compare-chapters" role="group" aria-label="盘点与交接的对照节点" data-chapter-list></div>
+          </div>
+          <div class="compare-media">
+            <figure class="compare-view">
+              <figcaption>任务界面 <span>GUI 录屏</span></figcaption>
+              <video controls muted playsinline preload="none" poster="assets/memory-gui.webp" data-view="gui" aria-label="盘点、抓取及交接的 GUI 对照录像"><source src="assets/memory-gui.mp4" type="video/mp4"></video>
+            </figure>
+            <figure class="compare-view">
+              <figcaption>现场动作 <span>真机录像</span></figcaption>
+              <video controls playsinline preload="none" poster="assets/memory-robot.webp" data-view="robot" aria-label="盘点、抓取及交接的机械臂真机录像"><source src="assets/memory-robot.mp4" type="video/mp4"></video>
+            </figure>
+          </div>
+          <p class="compare-note" data-pair-status aria-live="polite">选择任务节点可让两路画面对齐，也可用各自的播放器独立查看。</p>
+          <p class="compare-note">交接记录 · GUI 将动作队列标为完成，握持状态仍待确认。真机片尾可以看到灰色圆筒滑落。</p>
+        </article>
+      </div>
+
+      <section class="gesture-demos" id="gesture-demo" aria-labelledby="gesture-title">
+        <header class="demo-heading">
+          <p class="eyebrow">自然语言与拟人动作</p>
+          <h3 id="gesture-title">我说想合个影，Mantis 双手比了个耶。</h3>
+          <p>我把挥手和比耶做成了可调用的手势，也试着让 Mantis 根据一句话现场生成动作。输入「像个主持人一样欢迎大家」后，系统先检查整段运动路径，再让双臂向外展开。</p>
+        </header>
+
+        <p class="gesture-hint" id="gesture-hint">点选实拍关键帧，回看左侧的指令和右侧的双臂动作。</p>
+        <div class="gesture-strip" role="group" aria-label="选择动作片段" aria-describedby="gesture-hint">
+          <button type="button" class="gesture-shot" id="peace-media" data-gesture="peace"
+            aria-controls="gesture-player" aria-pressed="true" data-command="我想跟你拍个照">
+            <img src="assets/gesture-peace.webp" loading="lazy" width="1234" height="1080" alt="两只 O6 伸出食指和中指，摆出 V 字手势">
+            <span class="shot-label"><strong>合影比耶</strong><time datetime="PT29.47S">00:29</time></span>
+          </button>
+          <button type="button" class="gesture-shot" id="greeting-media" data-gesture="greeting"
+            aria-controls="gesture-player" aria-pressed="false" data-command="你好">
+            <img src="assets/gesture-greeting.webp" loading="lazy" width="1234" height="1080" alt="两只手张开手指，掌心朝前，向内挥动">
+            <span class="shot-label"><strong>挥手打招呼</strong><time datetime="PT75.47S">01:15</time></span>
+          </button>
+          <button type="button" class="gesture-shot" id="speech-media" data-gesture="welcome"
+            aria-controls="gesture-player" aria-pressed="false" data-command="像个主持人一样欢迎大家">
+            <img src="assets/gesture-welcome.webp" loading="lazy" width="1234" height="1080" alt="两臂抬起，张开的双手正向外展开">
+            <span class="shot-label"><strong>欢迎大家</strong><time datetime="PT52.33S">00:52</time></span>
+          </button>
+          <button type="button" class="gesture-shot" id="shrug-media" data-gesture="shrug"
+            aria-controls="gesture-player" aria-pressed="false" data-command="摊摊手">
+            <img src="assets/gesture-shrug.webp" loading="lazy" width="1234" height="1080" alt="机械臂向两侧伸展，手掌向外摊开">
+            <span class="shot-label"><strong>摊摊手</strong><time datetime="PT65.3S">01:05</time></span>
+          </button>
+        </div>
+        <figure class="gesture-player" id="gesture-player">
+          <figcaption>
+            <span class="gesture-command" aria-live="polite">「我想跟你拍个照」</span>
+            <a class="gesture-original" href="assets/gesture-peace.webp" target="_blank" rel="noopener">查看手势原图</a>
+          </figcaption>
+          <video controls playsinline preload="none" width="2534" height="1080"
+            src="assets/gesture-peace.mp4" poster="assets/gesture-peace-pair.webp"
+            aria-label="合影比耶的 Mantis 界面与真机同步录像"></video>
+          <p class="gesture-message" role="status"></p>
+        </figure>
+      </section>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="shell footer-inner"><span>周宜静 · Mantis 双臂工程手记</span><a href="#top">回到页首</a></div>
+  </footer>
+</body>
+</html>

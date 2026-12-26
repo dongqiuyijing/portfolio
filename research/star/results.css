@@ -1,0 +1,74 @@
+.star-results {
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  min-width: 0;
+  margin-block: clamp(1.4rem, 3vw, 2.5rem) 0;
+}
+.star-results :where(h3, h4, p, dl, dt, dd, figure, fieldset) { margin: 0; }
+.star-results .star-data-picker { border: 0; padding: 0; min-width: 0; }
+.star-data-picker legend { font-size: .9375rem; font-weight: 600; padding: 0 0 .6rem; }
+.star-data-picker > div { display: flex; gap: .5rem; flex-wrap: wrap; }
+.star-data-picker label { position: relative; display: block; cursor: pointer; }
+.star-data-picker input, .star-screen-message {
+  position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+}
+.star-data-picker span {
+  display: flex; align-items: center; min-height: 2.75rem; padding: .35rem 1.05rem; box-sizing: border-box;
+  border: 1px solid var(--line); border-radius: .28rem; font-size: 1rem; font-weight: 600;
+}
+.star-data-picker input:checked + span { background: var(--green); border-color: var(--green); color: #fff; }
+.star-data-picker label:hover span { border-color: var(--green); }
+.star-data-picker input:focus-visible + span { outline: 2px solid var(--ink); outline-offset: 3px; }
+.star-dataset {
+  margin-top: 1rem;
+  border-block: 1px solid var(--line);
+  padding-block: clamp(1.4rem, 2.8vw, 2.35rem);
+}
+.star-dataset-title h3, .star-failure h3 {
+  font-size: clamp(1.5rem, 3vw, 2.3rem); line-height: 1.2; color: var(--ink); letter-spacing: -.035em;
+}
+.star-dataset-title p { padding-top: .55rem; font-size: 1rem; font-weight: 600; color: var(--green); }
+.star-dataset-title p span { padding-inline: .5rem; }
+.star-evidence-grid {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(2rem, 5vw, 4.5rem);
+  margin-top: 1.65rem;
+}
+.star-evidence-grid > * { min-width: 0; }
+.star-results .star-metric-sheet table { width: 100%; border-collapse: collapse; font: inherit; color: inherit; }
+.star-results .star-metric-sheet :is(th, td) {
+  padding: .38rem .35rem; border: 0; border-bottom: 1px solid var(--line); font-size: 1rem; text-align: right; white-space: nowrap;
+}
+.star-results .star-metric-sheet th:first-child { padding-left: 0; text-align: left; }
+.star-results .star-metric-sheet th[scope=row] { font-weight: 500; }
+.star-results .star-metric-sheet td:last-child { font-weight: 650; color: var(--green); }
+.star-results .star-metric-sheet caption, .star-results .star-contrast-sheet h4 {
+  font-size: 1.15rem; line-height: 1.45; font-weight: 650; text-align: left; color: var(--ink); margin-bottom: .65rem;
+}
+.star-results :is(.star-explanation, .star-contrast-sheet > p) {
+  font-size: 1rem; line-height: 1.65; max-width: 43rem;
+}
+.star-results .star-source, .star-feature-print small, .star-failure figcaption {
+  display: block; font-size: .875rem; line-height: 1.5; margin-block: .7rem .55rem;
+}
+.star-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .85rem; margin-top: 1rem; }
+.star-pair > div { padding: .65rem .1rem .15rem; border-top: 2px solid var(--line); }
+.star-pair > div:last-child { color: var(--green); border-color: var(--green); }
+.star-pair dt { font-size: .9rem; line-height: 1.5; }
+.star-pair dd { font-size: clamp(1.8rem, 4vw, 3.6rem); line-height: 1.2; font-weight: 650; letter-spacing: -.06em; }
+.star-pair small { font-size: .52em; }
+.star-feature-print {
+  display: grid; grid-template-columns: minmax(0, 1.22fr) minmax(0, .78fr); align-items: center;
+  gap: clamp(1rem, 3vw, 3rem); margin-top: clamp(1.5rem, 3vw, 2.3rem);
+}
+.star-results img { display: block; width: 100%; height: auto; }
+.star-feature-print img { border: 1px solid var(--line); }
+.star-feature-print figcaption { font-size: 1rem; line-height: 1.65; }
+.star-feature-print strong { display: block; margin-bottom: .5rem; font-size: 1.15rem; }
+.star-failure { margin-top: clamp(1.8rem, 3.5vw, 3rem); }
+.star-failure p { max-width: 54rem; font-size: 1rem; line-height: 1.7; margin-block: .75rem 1.15rem; }
+.star-failure figure { max-width: 65rem; }
+@media (max-width: 700px) {
+  .star-evidence-grid, .star-feature-print { grid-template-columns: 1fr; gap: 1.4rem; }
+  .star-feature-print { gap: .75rem; }
+  .star-data-picker span { padding-inline: .8rem; }
+}

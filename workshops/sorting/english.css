@@ -1,0 +1,42 @@
+.bar {height:auto;min-height:73px}
+.brand {white-space:normal;letter-spacing:0;line-height:1.25}
+.original-link,.bar nav a,.endpaper a {flex:none;white-space:nowrap}
+h1#cover-title {font-size:clamp(2.2rem,5.6vw,4.5rem);letter-spacing:-.04em}
+.project-label {letter-spacing:0;line-height:1.4}
+.role-note,.project-label,.cover-actions {flex-wrap:wrap;row-gap:.35rem}
+.role-note strong {font-weight:650}
+.cover-copy,.rec-notes dd,.sort-intro p {line-height:1.7}
+.sort-pocket span {letter-spacing:0;line-height:1.25;white-space:nowrap}
+.sort-pocket {width:clamp(59px,17%,105px)}
+.sort-range-foot,.rec-film figcaption,.endpaper .shell {flex-wrap:wrap}
+#sort-status {min-height:5em}
+.sort-stage-caption,.scene-caption {font-size:.875rem}
+.sort-reg-grid code {overflow-wrap:anywhere}
+@media (max-width:920px) {
+  .bar {gap:14px}
+  .brand {font-size:1.08rem}
+  .cover-type {min-width:0}
+  .yarn-tail {display:none}
+}
+@media (max-width:690px) {
+  .bar {min-height:64px;padding-block:9px}
+  .brand {max-width:11rem}
+  h1#cover-title {font-size:clamp(2rem,8.7vw,3.1rem);text-wrap:balance}
+  .cover-actions {column-gap:14px}
+  .role-note,.project-label {font-size:.875rem}
+  .rec-cues>div {grid-template-columns:auto minmax(0,1fr)}
+  .endpaper .shell {padding-block:.8rem;gap:.4rem}
+}
+@media (max-width:440px) {
+  .sort-range-foot {line-height:1.35}
+  #sort-item {padding-inline:.6rem 1.8rem}
+  .sort-reg-grid {gap:1rem .4rem}
+  .sort-reg-grid div {padding-left:.4rem}
+  .sort-reg-grid code {font-size:.875rem}
+  .project-label i,.leaf-mark {display:none}
+  .project-label {flex-direction:column}
+  .sort-pocket.with-prop span {bottom:1%}
+  .sort-stage {aspect-ratio:1.16}
+  .role-note i,.thread-spool {display:none}
+  .role-note strong {flex-basis:100%}
+}

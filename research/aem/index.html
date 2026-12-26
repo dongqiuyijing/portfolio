@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f2e7">
+  <meta name="description" content="Yijing Zhou 的 RA-L 研究手记。跟随一次抽屉实验，认识机器人操作中的动作–效果记忆。">
+  <title>AEM 研究手记 · Yijing Zhou</title>
+  <link rel="icon" href="assets/person-mark.webp" type="image/webp">
+  <link rel="stylesheet" href="notebook.css">
+  <link rel="stylesheet" href="method.css">
+  <link rel="stylesheet" href="results.css">
+  <script src="method.js" defer></script>
+  <script src="results.js" defer></script>
+  <script src="notebook.js" defer></script>
+  <script defer src="../reader.js"></script>
+</head>
+<body>
+<a class="skip" href="#main" data-en="Skip to the notebook">跳到正文</a>
+<header class="masthead">
+  <div class="wrap nav-row">
+    <a class="signature" href="#bench"><img src="assets/person-mark.webp" alt="" width="42" height="42"><span>Yijing Zhou</span><i aria-hidden="true"></i><small data-en="Research notebook">研究手记</small></a>
+    <nav aria-label="章节" data-en-label="Sections">
+      <a href="#memory" data-en="The question">研究问题</a><a href="#method" data-en="Method">方法设计</a><a href="#results" data-en="Experiments">实验验证</a><a href="#contribution" data-en="My role">我的工作</a>
+    </nav>
+    <div class="language" role="group" aria-label="页面语言" data-en-label="Page language">
+      <button type="button" lang="zh-CN" data-locale="zh" aria-pressed="true">中文</button><button type="button" lang="en" data-locale="en" aria-pressed="false">EN</button>
+    </div>
+  </div>
+</header>
+<main id="main">
+  <section id="bench" class="cover">
+    <div class="wrap hero">
+      <div class="cover-copy">
+        <p class="venue">
+          <span class="venue-publication"><span class="woven" aria-hidden="true"></span>IEEE RA-L <i>·</i> 2026</span>
+          <span class="citation-count" data-en="Cited 8 times">已被引用 8 次</span>
+        </p>
+        <h1><span data-en="How does a robot know">机器人怎么知道，</span><em data-en="when to close the drawer?">下一步该关上抽屉？</em></h1>
+        <p class="paper-name" lang="en">Action-Effect Memory Pretraining for Robot Manipulation</p>
+        <p class="lead" data-en="My robot looks into the drawer. Has it already put the block inside? In this study, I explored how to give a policy a compact memory of what the arm saw and did.">机械臂看向抽屉时，方块已经放进去了吗？我在这项研究中探索，怎样让控制策略记住刚才看到了什么、做了什么。</p>
+        <p class="byline"><strong>Yijing Zhou</strong><span data-en="Co-first author, listed first">共同第一作者，署名第一</span></p>
+        <div class="hero-actions">
+          <a class="watch" id="watch-drawer" href="#drawer-video"><span class="play-mark" aria-hidden="true"></span><span data-en="Watch the drawer trial">看抽屉实验</span></a>
+          <a class="paper-link" href="https://doi.org/10.1109/LRA.2026.3747588" target="_blank" rel="noopener"><i class="paper-symbol" aria-hidden="true"></i><span data-en="Read the paper">阅读论文</span></a>
+        </div>
+      </div>
+      <figure class="bench-print">
+        <div class="photo-mat"><img src="assets/experiment-bench.webp" alt="白色 Franka 机械臂与外置相机面向桌上的抽屉、绿色方块、鼠标和玉米。" data-en-alt="A Franka arm and an external camera face a drawer, green block, mouse and corn on the lab bench." width="1706" height="1280" fetchpriority="high"></div>
+        <figcaption><span><b data-en="My experiment bench">我的实验台</b><small>Franka Emika <i>×</i> RealSense D435</small></span><i class="photo-stitch" aria-hidden="true"></i></figcaption>
+      </figure>
+    </div>
+  </section>
+  <section id="memory" class="chapter memory">
+    <div class="wrap">
+      <div class="topic"><span class="thread" aria-hidden="true"></span><span data-en="The research question">研究问题</span></div>
+      <div class="memory-layout">
+        <div class="memory-copy">
+          <h2 data-en="Where did the block start?">方块原来在哪里？</h2>
+          <p data-en="In this RMBench simulation, the robot must return a block to its starting position. Once the block has moved, the current view leaves out a crucial piece of information.">在 RMBench 的仿真任务中，机械臂要把方块放回原位。等方块被移走，决定下一步该往哪儿放的线索，也从当前画面里消失了。</p>
+          <p class="aside-note" data-en="Look at the paused frame, then replay the preceding motion. Both views come from the same trial.">先看暂停的这一帧，再回看之前的动作。两段画面来自同一次实验。</p>
+          <div class="replay-actions">
+            <button id="replay-history" class="rewind" type="button"><i aria-hidden="true">↶</i><span data-en="Replay the history">回看刚才</span></button>
+            <button id="reset-history" class="reset" type="button" data-en="Current frame">回到当前帧</button>
+          </div>
+        </div>
+        <figure class="viewer">
+          <div class="viewer-top"><span data-en="RMBench simulation">RMBench 仿真</span><span lang="en">Put Back Block</span></div>
+          <div class="viewer-screen">
+            <img id="block-frame" src="assets/block-now.webp" alt="方块移动后，仿真桌面的当前画面。" data-en-alt="The simulation after the block has been moved.">
+            <video id="history-video" playsinline muted preload="none" hidden aria-label="同一次仿真的历史回放" data-en-label="Earlier frames from the same simulated trial"><source src="assets/block-history.mp4" type="video/mp4"></video>
+          </div>
+          <figcaption><span aria-hidden="true" class="viewfinder"></span><span id="history-caption" aria-live="polite"></span></figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+  <section id="method" class="chapter">
+    <div class="wrap">
+      <div class="topic"><span class="thread" aria-hidden="true"></span><span data-en="Method design">方法设计</span></div>
+      <h2 data-en="How I fit an interaction history into one vector">我怎样把一段操作压进一个向量</h2>
+      <p class="chapter-intro" data-en="I wanted a policy to use the history of an interaction while keeping its input compact. In AEM, the history encoder learns what to preserve before it ever joins the control policy.">我希望策略能利用一段交互历史，同时保持输入紧凑。在 AEM 中，历史编码器先通过预训练学习该保留哪些信息，再接入控制策略。</p>
+      <div id="method-body"></div>
+    </div>
+  </section>
+  <section id="results" class="chapter evidence">
+    <div class="wrap">
+      <div class="topic"><span class="thread" aria-hidden="true"></span><span data-en="Experimental evidence">实验验证</span></div>
+      <h2 data-en="How did I test those choices?">这些设计经得起哪些对照？</h2>
+      <div id="results-body"></div>
+    </div>
+  </section>
+  <section id="contribution" class="chapter contribution">
+    <div class="wrap contribution-layout">
+      <div>
+        <div class="topic"><span class="thread" aria-hidden="true"></span><span data-en="My contribution">我的工作</span></div>
+        <h2 data-en="My part in this paper">我在这篇论文中承担了什么</h2>
+        <p data-en="I proposed the AEM design, linked visual and action features in time, and designed the masked reconstruction objective. I built the pretraining pipeline and integrated the frozen encoder with downstream policies.">我提出 AEM 的设计思路，把视觉和动作特征按时间交错，并设计掩码重建目标。我搭建了预训练流程，将冻结的历史编码器接入下游策略。</p>
+        <p data-en="I ran baseline and ablation experiments in simulation and on the robot, drafted the manuscript, and drew the architecture and results figures. I revised the analysis and final text with feedback from my supervisor and co-authors.">我完成仿真和真机的基线对照与消融验证，主笔论文，绘制架构图和实验可视化，并根据导师与合作者的反馈修订分析和文稿。</p>
+        <div class="evidence-links"><a href="#method" data-en="See the architecture">查看架构图</a><a href="#results" data-en="See the experiments">查看实验对照</a></div>
+      </div>
+      <aside class="citation">
+        <p class="citation-label" data-en="Publication">论文信息</p>
+        <h3 lang="en">Action-Effect Memory Pretraining for Robot Manipulation</h3>
+        <p class="authors" lang="en"><strong>Yijing Zhou*</strong>, Qiwei Liang*, Sitong Zhuang, Jiaxi Li, Xianpeng Wang, Boyang Cai, Yunyang Mo, Renjing Xu</p>
+        <p class="equal" data-en="* Yijing Zhou and Qiwei Liang contributed equally.">* Yijing Zhou 与 Qiwei Liang 同等贡献。</p>
+        <p class="journal"><cite>IEEE Robotics and Automation Letters</cite><span data-en="Accepted 10 October 2026">2026 年 10 月 10 日录用</span></p>
+        <div class="citation-links"><a href="https://doi.org/10.1109/LRA.2026.3747588" target="_blank" rel="noopener" data-en="IEEE paper">IEEE 正式论文</a><a href="https://arxiv.org/abs/2606.12499" target="_blank" rel="noopener" data-en="arXiv preprint">开放预印本</a><a href="https://dongqiuyijing.github.io/AEM-Research-Homepage-latest/" target="_blank" rel="noopener" data-en="Project page">作者项目主页</a></div>
+      </aside>
+    </div>
+  </section>
+</main>
+<footer><div class="wrap"><span>Yijing Zhou <i>·</i> <span data-en="Research notebook">研究手记</span></span><a href="#bench" data-en="Back to the bench">回到实验台</a></div></footer>
+</body>
+</html>

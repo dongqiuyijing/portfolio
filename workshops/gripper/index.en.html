@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f9f1e2">
+  <meta name="description" content="Yijing Zhou’s notes from the 2023 Huazhong CNC Cup. I designed and 3D-printed a pneumatic gripper, then programmed a robot arm to open a drink can and pour it.">
+  <title>A gripper that opens cans · Yijing Zhou’s Felt Gripper Workshop</title>
+  <link rel="icon" href="assets/person-mark.webp">
+  <link rel="stylesheet" href="workshop.css">
+  <script src="workshop.js" defer></script>
+  <script defer src="../cabin-return.js"></script>
+  <link rel="stylesheet" href="english.css">
+</head>
+<body id="top">
+  <a class="skip" href="#main">Skip to content</a>
+  <main id="main">
+    <section class="cover"><div class="wrap hero">
+      <div class="covertext">
+        <p class="eyebrow"><span class="swatch" aria-hidden="true"></span>2023 Huazhong CNC Cup <span class="shortline"></span> Collaborative robotics</p>
+        <h1>A gripper that <em>opens cans</em></h1>
+        <p class="intro">Hold the can steady, lift the tab and pour the drink into a cup. I designed the pneumatic gripper and programmed the arm to carry out all three moves.</p>
+        <div class="heroactions"><a class="sewn" href="#parts">Explore the parts</a><a class="textlink" href="#opening-film">Watch it open a can</a></div>
+        <div class="awards" aria-label="Team awards"><span class="ribbon" aria-hidden="true"></span><span>Guangdong–Hong Kong–Macao champions</span><i></i><span>National first prize</span></div>
+      </div>
+      <figure class="coverart">
+        <img class="heroimage" src="assets/workshop-cover.webp" alt="A felt robot arm holds a drink can with a pull tab." width="1200" height="800" fetchpriority="high">
+        <figcaption><span class="thread"></span> Yijing Zhou’s gripper design notebook <span class="thread"></span></figcaption>
+      </figure>
+    </div></section>
+    <div class="fabric-edge" aria-hidden="true"></div>
+
+    <section id="parts" class="section parts"><div class="wrap">
+      <div class="sectionhead"><div><p class="kicker"><span class="swatch" aria-hidden="true"></span>Gripper parts</p><h2>How can one gripper hold and open a can?</h2></div>
+        <p>I started in SolidWorks by mapping the pull tab’s position relative to the can. Select a part to see how it helps the robot open the can.</p></div>
+      <div class="bench">
+        <div class="tabbar" role="tablist" aria-label="Gripper components">
+          <button role="tab" id="tab-assembly" aria-selected="true" aria-controls="panel-assembly">Assembly</button>
+          <button role="tab" id="tab-jaws" aria-selected="false" aria-controls="panel-jaws" tabindex="-1">Parallel jaws</button>
+          <button role="tab" id="tab-hook" aria-selected="false" aria-controls="panel-hook" tabindex="-1">Tab hook</button>
+          <button role="tab" id="tab-plate" aria-selected="false" aria-controls="panel-plate" tabindex="-1">Mounting plate</button>
+        </div>
+        <article class="partpanel" role="tabpanel" id="panel-assembly" aria-labelledby="tab-assembly" tabindex="0">
+          <figure class="cad"><button class="zoom" data-zoom aria-label="Enlarge the assembly drawing"><img src="assets/assembly.webp" alt="The drawing from our presentation shows how the mounting plate, pneumatic actuator, two jaws and tab hook fit together."><span>Enlarge</span></button></figure>
+          <div class="parttext"><span class="filetag">Assembly model</span><h3>One tool for gripping and opening</h3><p>The mounting plate attaches the gripper to the robot’s wrist. A pneumatic actuator moves the two jaws, and a hook sits on one jaw. I could program a separate arm pose for each step of gripping, lifting the tab and pouring.</p><dl><div><dt>Actuator</dt><dd>Off-the-shelf pneumatic gripper</dd></div><div><dt>Custom parts</dt><dd>Mounting plate, two jaws and tab hook</dd></div><div><dt>Fabrication</dt><dd>SolidWorks modeling and 3D printing</dd></div></dl></div>
+        </article>
+        <article class="partpanel" role="tabpanel" id="panel-jaws" aria-labelledby="tab-jaws" tabindex="0" hidden>
+          <figure class="cad"><button class="zoom" data-zoom aria-label="Enlarge the parallel jaws"><img src="assets/jaws.webp" alt="Two opposing jaws on a pneumatic actuator"><span>Enlarge</span></button></figure>
+          <div class="parttext"><span class="filetag">Gripping mechanism</span><h3>The jaws close from both sides</h3><p>I mounted the jaws symmetrically on the actuator. They slide straight toward the sides of the can as the actuator closes. Once I taught the arm the gripping pose, it could carry and tilt the can without changing its grip.</p><dl><div><dt>Input</dt><dd>Actuator opens or closes</dd></div><div><dt>Motion</dt><dd>Jaws slide toward each other</dd></div></dl></div>
+        </article>
+        <article class="partpanel" role="tabpanel" id="panel-hook" aria-labelledby="tab-hook" tabindex="0" hidden>
+          <figure class="cad"><button class="zoom" data-zoom aria-label="Enlarge the hook attachment"><img src="assets/hook.webp" alt="The joint between the tab hook and the jaw"><span>Enlarge</span></button></figure>
+          <div class="parttext"><span class="filetag">Opening mechanism</span><h3>Positioning the hook on the jaw</h3><p>The hook’s position on the jaw determines how far the wrist has to move. I made the hook a separate insert so it would sit in the right place and I could orient the printed layers to take the load.</p><a class="textlink" href="#print">Compare print orientations</a></div>
+        </article>
+        <article class="partpanel" role="tabpanel" id="panel-plate" aria-labelledby="tab-plate" tabindex="0" hidden>
+          <figure class="cad"><button class="zoom" data-zoom aria-label="Enlarge the mounting plate"><img src="assets/plate.webp" alt="Mounting plate with bolt holes"><span>Enlarge</span></button></figure>
+          <div class="parttext"><span class="filetag">Wrist connection</span><h3>Orienting the mount before teaching the arm</h3><p>I changed where and how the actuator sits on the plate. The wrist then needed less rotation to line up with the tab and pour the drink, which made it easier to teach the arm on site.</p><dl><div><dt>Connects</dt><dd>Robot wrist and pneumatic actuator</dd></div><div><dt>Design inputs</dt><dd>Opening direction and pouring path</dd></div></dl></div>
+        </article>
+      </div>
+    </div></section>
+
+    <section id="print" class="section printing"><div class="wrap">
+      <div class="sectionhead"><div><p class="kicker"><span class="swatch rust" aria-hidden="true"></span>3D printing</p><h2>Why print the little hook separately?</h2></div>
+        <p>My first hook was part of the printed jaw. Under the load of opening a can, it tended to split between layers. I separated the hook, sliced it on a different face, printed it and fitted it back into the jaw.</p></div>
+      <div class="printpair">
+        <figure class="sheet"><button class="zoom" data-zoom aria-label="Enlarge the original slicing preview"><img src="assets/print-before.webp" alt="Original hook toolpath and layer orientation" loading="lazy"><span>Enlarge</span></button><figcaption><b>First print · Hook and jaw together</b><span>The orientation of the jaw set the layer direction for the hook, too.</span></figcaption></figure>
+        <figure class="sheet"><button class="zoom" data-zoom aria-label="Enlarge the revised slicing preview"><img src="assets/print-after.webp" alt="Toolpath for the separate hook in its new print orientation" loading="lazy"><span>Enlarge</span></button><figcaption><b>Revised print · A separate hook</b><span>I changed the orientation so the filament follows the curve of the hook.</span></figcaption></figure>
+        <figure class="sheet print-film" id="opening-film">
+          <video controls playsinline preload="none" width="720" height="1280" poster="assets/pull-tab-poster.webp" aria-labelledby="film-title" aria-describedby="film-description">
+            <source src="assets/pull-tab-in-action.mp4" type="video/mp4">
+            <a href="assets/pull-tab-in-action.mp4">Open the can-opening video</a>
+          </video>
+          <figcaption><b id="film-title">Test footage · Lifting the tab</b><span id="film-description">A white holder steadies the can while the hook lifts the tab from above and opens the lid.</span></figcaption>
+        </figure>
+      </div>
+    </div></section>
+
+    <section id="field" class="section validation"><div class="wrap">
+      <div class="sectionhead"><div><p class="kicker"><span class="swatch" aria-hidden="true"></span>Robot tests</p><h2>Teaching the arm to use the gripper</h2></div><p>Once we mounted the gripper on the wrist, I programmed the arm. A teammate who built the digital twin and I compared the simulated movements with the real ones.</p></div>
+      <div class="fieldgrid">
+        <div class="fieldstack">
+          <figure class="fieldphoto"><button class="zoom" data-zoom aria-label="Enlarge the workcell photo"><img src="assets/field-workcell.webp" alt="Curved jaws on the wrist of a white collaborative robot, with blue air lines feeding the actuator" loading="lazy"><span>Enlarge</span></button><figcaption>Gripper and air lines</figcaption></figure>
+          <figure class="twinphoto"><button class="zoom" data-zoom aria-label="Enlarge the digital twin screenshot"><img src="assets/field-twin.webp" alt="The virtual robot arm and drinks station in the digital twin software" loading="lazy"><span>Enlarge</span></button><figcaption>Digital twin of the workcell</figcaption></figure>
+        </div>
+        <div class="fieldnotes"><h3>My work at the test bench</h3>
+          <div><h4>From tool geometry to waypoints</h4><p>Using the actual orientation of the jaws and hook, I taught the arm where to approach, lift the tab and pour. Then I linked those waypoints into one program.</p></div>
+          <div><h4>Checking the robot against its digital twin</h4><p>I handled the physical arm’s motion program. My teammate and I compared the transitions between movements, and I fine-tuned the path on site.</p></div>
+        </div>
+      </div>
+      <div class="colophon"><div><p class="kicker">Team results · 2023</p><h3>Guangdong–Hong Kong–Macao champions <span>/</span> National first prize</h3></div><p>National 3D Digital Innovation Design Competition<br>Huazhong CNC Cup · Innovative Applications of Industrial Collaborative Robots and Digital Twins</p></div>
+    </div></section>
+  </main>
+  <footer><div class="wrap"><span>Yijing Zhou <i>/</i> Mechanical design and robotics</span><a href="#top">Back to top</a></div></footer>
+  <dialog aria-label="Enlarged project image" id="viewer"><div class="viewbar"><p id="viewtitle"></p><button type="button" id="close-view">Close</button></div><img id="viewimg" alt=""></dialog>
+</body>
+</html>
